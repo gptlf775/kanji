@@ -1,41 +1,97 @@
 # -*- coding: utf-8 -*-
 """
-음성 구간 색인 → data/clips.js (window.CLIPS = {f:[파일 주소…], m:{글: [파일 번호, 시작, 끝]}})
-  앱의 speak(글)은 이 색인에 있으면 녹음 음성(신경망 음성) 구간을 재생하고, 없으면 휴대폰 기본 음성으로 읽음
-  · 단어장 1,415단어: data/vocd.js(단어 듣기 파일 voc01.mp3)의 '여성 일본어' 구간 — 새 파일 없음
-      글 = 표기, 표기|읽기, 읽기(같은 읽기의 단어가 하나뿐일 때만 — 雨·飴처럼 소리가 같은 말은 읽기만으로 고르지 않음)
-  · 문법장 예문·빈칸 문제 정답 문장: src/bun_audio.json(build_bun_audio.py, bun01.mp3)
-      글 = 문장, 읽기(띄어쓰기 뺀 것도)
-사용: python build_clips.py
+🔊 음성 버튼용 낱개 음성 → data/audio/c/{id}.mp3 + data/clips.js (window.CLIPS = {m: {열쇠: id}})
+  왜 낱개인가: 큰 파일(voc01.mp3 60MB) 안의 구간을 찾아 재생하면 누를 때마다 인터넷으로 위치를 찾느라 2~3초 걸리고,
+              아이폰에서 위치 건너뛰기가 어긋나 소리가 안 나는 일이 있었음 → 글 하나 = 작은 파일 하나(수 KB), 처음부터 재생
+  대상: src/say_items.json (node src/harvest_say.js — 앱의 음성 버튼이 넘기는 글 전부)
+  읽기: 단어 = build_vocd.ja_word(표기를 분석기와 대조 → 다르면 가나) · 문장 = build_listen.tts_text(낱말별 대조)
+        가나 = 그대로(は·へ로 시작하면 가타카나 — 조사로 읽힘 방지) · 한 장 공략 = say.json 발음형
+  음성: ja-JP-NanamiNeural (단어 듣기·문법장과 같은 여성 음성) · 32kbps 모노
+사용: node src/harvest_say.js → python src/build_clips.py
 """
-import json, os, sys
+import asyncio, hashlib, json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from build import ROOT, kata2hira, write_index
+from build import _tagger, ROOT, write_index
+from build_listen import VOICE, CACHE, tts_text, pcm, SR
+from build_pos import cpath, too_short, kata
+from build_vocd import ja_word
 sys.stdout.reconfigure(encoding='utf-8')
+CDIR = os.path.join(ROOT, 'data', 'audio', 'c')
+
+def tts_of(tagger, kind, w, y, infos):
+    if kind == 'w': return ja_word(tagger, w, y, infos)
+    if kind == 's':
+        try: return tts_text(tagger, w, y, infos, w[:12])
+        except ValueError: return y.replace(' ', '').replace('　', '')
+    if kind == 'g': return y
+    t = y                                                   # 가나
+    if re.fullmatch(r'[ぁ-ゖー]+', t) and t[0] in 'はへ': t = kata(t)
+    return t + ('' if t.endswith('ー') else '。')
+
+async def synth(jobs, conc=6):
+    import edge_tts
+    sem = asyncio.Semaphore(conc); done = [0]
+    async def one(text, fn):
+        async with sem:
+            for attempt in range(4):
+                try:
+                    await edge_tts.Communicate(text, VOICE['f']).save(fn + '.part'); os.replace(fn + '.part', fn); break
+                except Exception:
+                    if attempt == 3: print('ERR 음성 실패', text, flush=True); return
+                    await asyncio.sleep(3 * (attempt + 1))
+            done[0] += 1
+            if done[0] % 500 == 0: print(f'  음성 {done[0]}/{len(jobs)}', flush=True)
+    await asyncio.gather(*(one(t, f) for t, f in jobs))
+
+# 앞뒤 무음 덜어 내기: 음성 엔진은 짧은 낱말도 앞 0.2초·뒤 수백 ms 무음을 붙여 1.87초로 만듦 → 누르자마자 소리가 나도록
+# 앞은 0.03초, 뒤는 0.12초만 남김 (-50dB 아래 = 무음 — 약한 첫소리 す·ふ 는 이보다 커서 잘리지 않음)
+TRIM = 'silenceremove=start_periods=1:start_silence=0.03:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_silence=0.12:start_threshold=-50dB,areverse'
+REENCODE = '--reencode' in sys.argv
+
+def encode(t):
+    src, dst = cpath(VOICE['f'], t), os.path.join(CDIR, hashlib.sha1(t.encode()).hexdigest()[:10] + '.mp3')
+    if os.path.exists(dst) and not REENCODE: return
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', TRIM, '-ac', '1', '-ar', '24000', '-codec:a', 'libmp3lame', '-b:a', '32k', dst + '.tmp.mp3'], check=True)
+    os.replace(dst + '.tmp.mp3', dst)
 
 def main():
-    s = open(os.path.join(ROOT, 'data', 'vocd.js'), encoding='utf-8').read()
-    V = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
-    files, m = [V['v']], {}
-    ycount = {}
-    for it in V['items']: ycount[kata2hira(it['y'])] = ycount.get(kata2hira(it['y']), 0) + 1
-    for it in V['items']:
-        a = it['at']; seg = [0, a[2], round(a[3] - 0.25, 2)]          # 여성 구간 (남성 시작 직전까지, 뒤 여백 조금 덜어 냄)
-        m.setdefault(it['w'], seg); m[f'{it["w"]}|{it["y"]}'] = seg
-        if ycount[kata2hira(it['y'])] == 1: m.setdefault(it['y'], seg)
-    nv = len(V['items'])
-    bp = os.path.join(HERE, 'bun_audio.json'); nb = 0
-    if os.path.exists(bp):
-        B = json.load(open(bp, encoding='utf-8'))
-        files.append(B['v'])
-        for it in B['items']:
-            seg = [1] + it['at']
-            for k in (it['j'], it['y'].replace(' ', '').replace('　', '')): m.setdefault(k, seg)   # 앱이 띄어쓰기를 빼고도 찾음
-            nb += 1
-    js = 'window.CLIPS=' + json.dumps(dict(f=files, m=m), ensure_ascii=False, separators=(',', ':')) + ';\n'
+    os.makedirs(CDIR, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
+    items = json.load(open(os.path.join(HERE, 'say_items.json'), encoding='utf-8'))
+    tagger = _tagger(); infos = []
+    keys, texts = {}, {}
+    for key, kind, w, y in items:
+        t = tts_of(tagger, kind, w, y, infos)
+        keys[key] = t; texts[t] = 1
+    todo = [(t, cpath(VOICE['f'], t)) for t in texts if not os.path.exists(cpath(VOICE['f'], t))]
+    print(f'열쇠 {len(keys)} · 음성 글 {len(texts)} · 새로 만들 것 {len(todo)}', flush=True)
+    if todo: asyncio.run(synth(todo))
+    for attempt in range(3):
+        bad = [t for t in texts if not os.path.exists(cpath(VOICE['f'], t)) or too_short(cpath(VOICE['f'], t), t)]
+        if not bad: break
+        print(f'빠지거나 잘린 음성 {len(bad)}개 → 다시 ({attempt + 1})', flush=True)
+        for t in bad:
+            for f in (cpath(VOICE['f'], t), cpath(VOICE['f'], t)[:-4] + '.wav'):
+                if os.path.exists(f): os.remove(f)
+        asyncio.run(synth([(t, cpath(VOICE['f'], t)) for t in bad], conc=3))
+    bad = [t for t in texts if not os.path.exists(cpath(VOICE['f'], t))]
+    if bad: print(f'ERR 음성이 끝내 없는 글 {len(bad)}개:', bad[:20]); return 1
+    print('낱개 파일 만드는 중…', flush=True)
+    with ThreadPoolExecutor(8) as ex: list(ex.map(encode, list(texts)))
+    ids = {t: hashlib.sha1(t.encode()).hexdigest()[:10] for t in texts}
+    m = {k: ids[t] for k, t in keys.items()}
+    js = 'window.CLIPS=' + json.dumps(dict(m=m), ensure_ascii=False, separators=(',', ':')) + ';\n'
     open(os.path.join(ROOT, 'data', 'clips.js'), 'w', encoding='utf-8').write(js)
     write_index()
-    print(f'음성 구간 색인: 단어 {nv} · 문법 문장 {nb} · 열쇠 {len(m)}개 · {len(js.encode())} bytes')
+    used = set(ids.values())
+    stale = [f for f in os.listdir(CDIR) if f.endswith('.mp3') and f[:-4] not in used]
+    for f in stale: os.remove(os.path.join(CDIR, f))
+    size = sum(os.path.getsize(os.path.join(CDIR, f)) for f in os.listdir(CDIR))
+    rep = [f'음성 열쇠 {len(m)} · 낱개 파일 {len(used)}개 · {size / 1e6:.1f}MB · 지운 옛 파일 {len(stale)} · clips.js {len(js.encode()) / 1e3:.0f}KB',
+           f'가나로 바꿔 읽힌 낱말 {sum(1 for i in infos if "음성은" in i)}건 · 참고 {len(infos)}건']
+    open(os.path.join(HERE, 'verify_clips.txt'), 'w', encoding='utf-8').write('\n'.join(rep + ['INFO ' + i for i in infos]) + '\n')
+    print('\n'.join(rep))
+    return 0
 
 if __name__ == '__main__':
     sys.exit(main())

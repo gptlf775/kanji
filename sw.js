@@ -1,6 +1,6 @@
 // 오프라인 동작용 서비스 워커
 // 전략: 캐시에서 즉시 보여주고(오프라인 OK), 인터넷이 되면 뒤에서 새 버전으로 갱신
-const CACHE = 'kanji1026-v18';
+const CACHE = 'kanji1026-v19';
 const CORE = ['./', './index.html', './guide.html', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 const DATA = ['./data/index.js', './data/gram.js', './data/vocab.js', './data/kana.js', './data/listen.js', './data/pos.js', './data/vocd.js', './data/parts.js', './data/bunpo.js', './data/clips.js', './data/accent.js', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(g => `./data/g${g}.js`)];  // 없는 파일은 건너뜀 · 11 = 상용 밖(단어장) 찾아보기
@@ -33,7 +33,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (new URL(req.url).origin !== location.origin) return;
-  // 듣기 음성(mp3)은 브라우저가 조각(Range)으로 받아 재생 → 서비스 워커를 거치지 않음
+  // 음성(mp3)은 서비스 워커를 거치지 않음 — 아이폰 Safari는 음성을 조각(Range)으로만 받는데, 서비스 워커가 통째로 돌려주면 재생에 실패함.
+  // 음성 버튼용 낱개 음성(data/audio/c/)은 수 KB라 브라우저 자체 저장(HTTP 캐시)으로 두 번째부터 즉시 재생
   if (req.headers.has('range') || new URL(req.url).pathname.includes('/data/audio/')) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     try {

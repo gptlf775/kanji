@@ -57,6 +57,11 @@ def main():
         if re.search(r'[A-Za-z]{3,}', k) and not re.search(r'(TV|CD|DVD|PC|OK)', k): infos.append(f'영어가 섞인 뜻: {r["w"]} = {k}')
         if re.search(r'[぀-ヿ]', k): infos.append(f'가나가 섞인 뜻: {r["w"]} = {k}')
         cat, g = category(r, gcat)
+        # 활용어 원본 목록은 불규칙 5단(行く·ある·くださる류)도 '1'로 적혀 있음 (build_gram.py 가 JMdict 품사로 고침) → 단어장도 같게
+        # 고치지 않으면 단어장 활용표에 あらない·行いて·くださります 같은 틀린 형이 나옴
+        if cat == 'v' and g == '1':
+            for p, ig in (('v5k-s', '1k'), ('v5aru', '1a'), ('v5r-i', '1r')):
+                if p in r['pos']: g = ig
         nf = r['nf'] if r['nf'] < 99 else (40 if r['cm'] else 70)
         score = nf - (8 if r['lv'] == 5 else 0)
         words.append(dict(w=r['w'], y=r['y'], c=cat, k=k, lv=r['lv'], g=g, s=score, n=len(r['w'])))

@@ -492,42 +492,50 @@ const canSpeak = () => 'speechSynthesis' in window;
 // 가나로만 된 단어(はつか·へや·はな)는 음성 엔진이 첫 は·へ를 조사로 보고 '와·에'로 읽는 일이 있음 → 가타카나로 바꿔 읽힘.
 // 단, 끝의 は를 실제로 '와'로 읽는 말(こんにちは·こんばんは·では·じつは·または·もしくは)은 그대로 둠
 const ttsText = t => /^[ぁ-ゖー]+$/.test(t) && !/(こんにちは|こんばんは|では|じつは|または|もしくは)$/.test(t) ? t.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)) : t;
-// 녹음 음성(신경망 음성) 구간 재생: data/clips.js 의 색인에 있으면 그 파일의 그 구간만 — 강세·장단음이 정확하고
-// 아이폰 무음 스위치와 상관없이 들림. 단어장 단어(voc01.mp3) · 문법장 예문·빈칸 정답 문장(bun01.mp3)
-const CA = new Audio(); CA.preload = 'none'; let caEnd = 0, caTick = 0;
-// 구간 끝에서 정확히 멈춤 (timeupdate 는 0.25초 간격이라 늦음 → 재생 중 40ms 마다 확인 — 다음 단어 소리가 섞이지 않게)
-const caStop = () => { if (caEnd && CA.currentTime >= caEnd - 0.03) { CA.pause(); caEnd = 0; } };
-CA.addEventListener('timeupdate', caStop);
-CA.addEventListener('playing', () => { clearInterval(caTick); caTick = setInterval(() => { caStop(); if (CA.paused) clearInterval(caTick); }, 40); });
+// 녹음 음성(신경망 음성): data/clips.js 색인(글 → 파일 id)에 있으면 녹음으로 — 강세·장단음이 정확하고 아이폰 무음 스위치와 상관없이 들림
+// 음성 하나 = 작은 파일 하나 (data/audio/c/{id}.mp3, 수 KB, 앞뒤 무음 덜어 냄) — 처음부터 끝까지 재생. 큰 파일 안에서 위치를 찾지 않으므로 빠르고 확실함
+// 한 번 받은 파일은 브라우저 저장(HTTP 캐시)으로 다음부터 즉시 재생 · 녹음이 없거나 재생 실패 → 휴대폰 기본 음성(TTS)
+// 만들기: node src/harvest_say.js → python src/build_clips.py · 검수: python src/audit_clips.py
+const CA = new Audio(); CA.preload = 'auto';
 const clipOf = t => { const M = window.CLIPS && CLIPS.m; if (!M || !t) return null; return M[t] || M[t.replace(/[\s　]/g, '')] || null; };
-function playClip(seg, fallback) {
-  const [fi, s, e] = seg;
+const clipURL = id => `data/audio/c/${id}.mp3`;
+const PF = new Map();   // 미리 받아 둔 음성 (연습 문제의 정답 음성 — 답을 누르자마자 나오게)
+function prefetchSay(text) {
+  const id = clipOf(text); if (!id || PF.has(id)) return;
+  const a = new Audio(); a.preload = 'auto'; a.src = clipURL(id); PF.set(id, a);
+  if (PF.size > 30) PF.delete(PF.keys().next().value);
+}
+function playClip(id, fallback, onstart) {
   try {
     if (canSpeak()) speechSynthesis.cancel();
     if (window.LA && !window.LA.paused) window.LA.pause();
-    CA.pause(); CA.src = CLIPS.f[fi] + `#t=${s},${e}`; caEnd = e;
+    CA.pause(); CA.onended = null; CA.onplaying = onstart || null;
+    CA.src = clipURL(id); CA.currentTime = 0;
     CA.playbackRate = Math.min(1, S.rate >= 0.9 ? 1 : S.rate + 0.1);   // '느리게'를 골랐으면 조금 천천히 (녹음은 원래 자연스러운 빠르기)
-    const p = CA.play(); if (p && p.catch) p.catch(() => fallback());   // 인터넷이 안 되는 등 재생 실패 → 휴대폰 기본 음성
+    const p = CA.play(); if (p && p.catch) p.catch(() => fallback());   // 재생 실패(인터넷 끊김 등) → 휴대폰 기본 음성
   } catch (err) { fallback(); }
 }
+// 휴대폰 기본 음성(TTS)으로만 읽기 — 녹음이 없는 글(활용 연습의 일부 등)·녹음 재생 실패 때
+function ttsSay(text, rate) {
+  if (!canSpeak() || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(ttsText(text));
+    u.lang = 'ja-JP'; u.rate = rate || S.rate; if (jaVoice) u.voice = jaVoice;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('발음을 재생하지 못했어요'); }
+}
 // text: 일본어 글 또는 '표기|읽기'(단어 — 소리가 같은 雨·飴를 구별해 녹음 구간을 찾음, 녹음이 없으면 읽기를 기본 음성으로)
+// '표기|읽기'는 그 단어의 녹음만 — 읽기만으로는 찾지 않음 (카드의 橋(はし)가 단어장 箸(はし) 녹음으로 잘못 나오지 않게, 강세가 다름)
+// 다만 가나로만 쓰는 말(표기 = 읽기)과 읽기만 넘긴 경우는 읽기 열쇠로
+const plainOf = text => { const bar = text.indexOf('|'); return bar > 0 ? text.slice(bar + 1) : text; };
+const clipFor = text => { const bar = text.indexOf('|'), plain = plainOf(text); return clipOf(text) || ((bar < 0 || text.slice(0, bar) === plain) ? clipOf(plain) : null); };
 function speak(text, rate) {
   if (!text) return;
-  const bar = text.indexOf('|'), plain = bar > 0 ? text.slice(bar + 1) : text;
-  // '표기|읽기'는 그 단어의 녹음만 — 읽기만으로는 찾지 않음 (카드의 橋(はし)가 단어장 箸(はし) 녹음으로 잘못 나오지 않게, 강세가 다름)
-  // 다만 가나로만 쓰는 말(표기 = 읽기)과 읽기만 넘긴 경우는 읽기 열쇠로 (같은 읽기의 단어가 하나뿐일 때만 있음 — build_clips.py)
-  const seg = clipOf(text) || ((bar < 0 || text.slice(0, bar) === plain) ? clipOf(plain) : null);
-  const tts = () => {
-    if (!canSpeak()) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(ttsText(plain));
-      u.lang = 'ja-JP'; u.rate = rate || S.rate; if (jaVoice) u.voice = jaVoice;
-      speechSynthesis.speak(u);
-    } catch (e) { toast('발음을 재생하지 못했어요'); }
-  };
-  if (seg && !rate) { playClip(seg, tts); return; }
-  CA.pause(); caEnd = 0;
+  const seg = clipFor(text), plain = plainOf(text);
+  const tts = () => ttsSay(plain, rate);
+  if (seg) { playClip(seg, tts); return; }
+  CA.pause();
   if (window.LA && !window.LA.paused) window.LA.pause();
   tts();
 }
@@ -558,10 +566,16 @@ function speakKana(s) { speak(isKanaUnit(s) ? s + 'ー' : s, Math.min(S.rate, 0.
 
 // 여러 개를 차례로 읽기 (한자 → 단어 → 문장)
 function speakSeq(list) {
-  if (!canSpeak() || !list.length) return;
+  if (!list.length) return;
+  const ids = list.map(clipFor);
+  if (ids.every(Boolean)) {      // 모두 녹음이 있으면 차례로 재생
+    let i = 0; const next = () => { if (i >= ids.length) return; const t = plainOf(list[i]), id = ids[i++]; playClip(id, () => ttsSay(t)); CA.onended = next; };
+    next(); return;
+  }
+  if (!canSpeak()) return;
   try {
     speechSynthesis.cancel();
-    list.forEach(t => { const u = new SpeechSynthesisUtterance(ttsText(t)); u.lang = 'ja-JP'; u.rate = S.rate; if (jaVoice) u.voice = jaVoice; speechSynthesis.speak(u); });
+    list.forEach(t => { const u = new SpeechSynthesisUtterance(ttsText(plainOf(t))); u.lang = 'ja-JP'; u.rate = S.rate; if (jaVoice) u.voice = jaVoice; speechSynthesis.speak(u); });
   } catch (e) { toast('발음을 재생하지 못했어요'); }
 }
 
@@ -892,7 +906,7 @@ function renderCard(k, mode, onDone) {
   const sc = $('#scrCard');
   sc.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
   sc.querySelectorAll('.cf').forEach(b => b.onclick = () => { if (D.byK[b.dataset.k]) renderCard(b.dataset.k, 'browse'); else toast('상용한자 2,136자 밖의 글자예요'); });
-  if ($('#bChain')) $('#bChain').onclick = () => speakSeq([kata2hira(core[0] ? core[0].stem + core[0].okuri : ''), (exs[0] || {}).y, s0.j].filter(Boolean));
+  if ($('#bChain')) $('#bChain').onclick = () => speakSeq([kata2hira(core[0] ? core[0].stem + core[0].okuri : ''), exs[0] ? exs[0].w + '|' + exs[0].y : '', s0.j].filter(Boolean));
   $('#bPlay').onclick = () => { $('#stepInfo').textContent = ''; playStrokes(); };
   $('#bStep').onclick = stepStroke;
   let nums = false; $('#bNum').onclick = e => { nums = !nums; e.currentTarget.classList.toggle('on', nums); toggleNums(nums); };
@@ -1483,6 +1497,7 @@ function renderQuiz(item) {
     <div class="choices">${Q.choices.map((c, i) => `<button class="choice ${Q.cls} ${Q.cls === 'kan' ? 'jp' : ''}" ${Q.cls === 'kan' ? 'lang="ja"' : ''} data-i="${i}">${c.html}</button>`).join('')}</div>
     <div class="fb" id="qfb"></div>
     <div id="qafter"></div>`;
+  if (Q.say) prefetchSay(Q.say);
   if (Q.sayFirst) { $('#qSpk').onclick = () => speak(Q.say); speak(Q.say); }
   if ($('#qPeek')) $('#qPeek').onclick = () => { $('#qPeekT').style.display = 'inline'; $('#qPeek').style.display = 'none'; };
   let answered = false;
@@ -1811,6 +1826,7 @@ function drawKana(box) {
 // Q = { ask, body, choices:[{html, ok}], cls, say, sayFn, sayFirst, sayAfter, after }
 function practiceQ(box, Q, { onResult, next, cardK }) {
   const say = Q.sayFn || speak;
+  if (Q.say) prefetchSay(Q.say);   // 정답 음성을 미리 받아 둠 → 답을 누르자마자 재생
   box.innerHTML = `<div class="qask">${esc(Q.ask)}</div>${Q.body}
     <div class="choices">${Q.choices.map((c, i) => `<button class="choice ${Q.cls || ''} ${Q.cls === 'kan' ? 'jp' : ''}" ${Q.cls === 'kan' ? 'lang="ja"' : ''} data-i="${i}">${c.html}</button>`).join('')}</div>
     <div class="fb" id="pfb"></div><div id="pafter"></div>`;
@@ -3962,15 +3978,20 @@ function gsPop(el, x, y) {
 let GS_SAY = null;
 const gsSayLoad = () => { if (GS_SAY) return; GS_SAY = {}; fetch(`data/sheets/say.json?v=${window.SHEETS_VER || Date.now()}`).then(r => r.ok ? r.json() : {}).then(j => { GS_SAY = j; }).catch(() => {}); };
 function gsSay(text, ok) {
-  if (!canSpeak() || !text) return;
-  if (window.LA && !window.LA.paused) window.LA.pause();
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance((GS_SAY && GS_SAY[text]) || ttsText(text));
-    u.lang = 'ja-JP'; u.rate = Math.min(S.rate, 0.9); if (jaVoice) u.voice = jaVoice;
-    if (ok) u.onstart = ok;
-    speechSynthesis.speak(u);
-  } catch (e) {}
+  if (!text) return;
+  const tts = () => {
+    if (!canSpeak()) return;
+    if (window.LA && !window.LA.paused) window.LA.pause();
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance((GS_SAY && GS_SAY[text]) || ttsText(text));
+      u.lang = 'ja-JP'; u.rate = Math.min(S.rate, 0.9); if (jaVoice) u.voice = jaVoice;
+      if (ok) u.onstart = ok;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+  const id = clipOf(text);
+  if (id) playClip(id, tts, ok); else tts();   // 녹음 음성(발음형으로 만들어 둠) → 없거나 실패하면 기본 음성
 }
 // 저장: 미리 받아 둔 PNG → 공유 창(아이폰: '이미지 저장' → 사진 앱) · 안 되면 파일 내려받기
 async function gsSave(g) {
