@@ -77,6 +77,11 @@ for (const g of GSHEETS) for (const m of g.html().matchAll(/data-y="([^"]*)"/g))
   if (!t) continue; nGs++; add(t, 'g', t, SAYJ[t] || t);
 }
 for (const [t, v] of Object.entries(SAYJ)) add(t, 'g', t, v);
+// ⑦ 독해연습: 짧은 글·중간 글 지문 전체 (정보 찾기 표는 읽어 주지 않음)
+if (fs.existsSync(path.join(ROOT, 'data', 'dokkai.js'))) {
+  load('dokkai.js');
+  for (const d of DOKKAI.items) if (d.t !== 'info') add(d.text, 's', d.text.replace(/\n/g, ''), d.y.replace(/\n/g, ' '));
+}
 add('こんにちは', 's', 'こんにちは', 'こんにちは');
 
 const arr = [...out.entries()].map(([k, v]) => [k, ...v]);

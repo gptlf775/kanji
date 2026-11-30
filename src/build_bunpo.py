@@ -99,6 +99,51 @@ def load_parts():
             items += json.load(open(os.path.join(HERE, f), encoding='utf-8-sig'))['items']
     return items
 
+RUBY = re.compile(r'\{([^|}]+)\|([^}]+)\}')
+def split_ann(ann, cuts):
+    """후리가나 표기 문장 ann 을 원래 문장의 글자 위치 cuts 에서 자름 (읽기 묶음 {漢字|よみ} 안에서는 자르지 않고 묶음 시작 쪽에 붙임)"""
+    out, cur, pos, ci = [], '', 0, 0
+    i = 0
+    while i < len(ann):
+        m = RUBY.match(ann, i)
+        piece, plen = (m.group(0), len(m.group(1))) if m else (ann[i], 1)
+        while ci < len(cuts) and pos >= cuts[ci]: out.append(cur); cur = ''; ci += 1
+        cur += piece; pos += plen; i += len(piece)
+    while ci < len(cuts): out.append(cur); cur = ''; ci += 1
+    out.append(cur)
+    return out
+
+def furigana(items, QZ, P, tg, warns, infos):
+    """급수(N5·N4)를 넘는 한자가 든 낱말에 후리가나 → 예문 ex[i][3] · 빈칸 문제 qz[6] = [문장(빈칸), 정답, 오답3]"""
+    from jlpt_level import annotate
+    lvof = {x['id']: x['lv'] for x in P['items']}
+    n = [0, 0, 0]
+    for it in items:
+        lv = lvof[it['id']]
+        for e in it['ex']:
+            ann, hk, hw, ok = annotate(tg, e[0], e[1], lv)
+            if not ok: warns.append(f'{it["id"]}: 후리가나 읽기 맞춤 실패 "{e[0]}"')
+            if hw: infos.append(f'{it["id"]}: 급수 밖 단어(참고) {"·".join(hw)} — "{e[0]}"')
+            del e[3:]
+            if ann: e.append(ann); n[0] += 1
+    for i, z in QZ.items():
+        lv = lvof[i]; pre, post = z['s'].split(BLANK); full = pre + z['a'] + post
+        ann, hk, hw, ok = annotate(tg, full, z['y'], lv, cuts=(len(pre), len(pre) + len(z['a'])))
+        if not ok: warns.append(f'{i}: 빈칸 문제 후리가나 읽기 맞춤 실패 "{full}"')
+        if hw: infos.append(f'{i}: 빈칸 문제 급수 밖 단어(참고) {"·".join(hw)} — "{full}"')
+        chs = []
+        for c in z['ch']:
+            from build import analyzer_reading
+            a2 = annotate(tg, c, analyzer_reading(tg, c), lv)[0]; chs.append(a2 or c)
+        z.pop('f', None)
+        if ann or any(c != o for c, o in zip(chs, z['ch'])):
+            a, b, c = split_ann(ann, [len(pre), len(pre) + len(z['a'])]) if ann else (pre, z['a'], post)
+            plain = lambda s: RUBY.sub(r'\1', s)
+            if (plain(a), plain(b), plain(c)) != (pre, z['a'], post):   # 읽기 묶음이 빈칸을 넘음 → 정답이 새지 않게 문장 후리가나는 빼고 선택지만
+                warns.append(f'{i}: 빈칸 문제 후리가나가 빈칸을 넘어 문장 후리가나 생략 "{full}"'); a, b, c = pre, z['a'], post
+            z['f'] = [a + BLANK + c, b, chs]; n[1] += 1
+    return n
+
 def main(argv):
     P = plan(); tg = _tagger(); errors, warns, infos = [], [], []
     if argv and argv[0] == '--checkq':
@@ -124,6 +169,7 @@ def main(argv):
     QZ = load_q()   # 빈칸 연습 문제 (있는 것만 붙임)
     if QZ:
         check_q([dict(id=k, qz=v) for k, v in QZ.items()], P, errors, warns, infos, tg)
+    nf = furigana(items, QZ, P, tg, warns, infos) if tg else [0, 0]
     out = []
     for pl in P['items']:
         it = by.get(pl['id'])
@@ -132,9 +178,11 @@ def main(argv):
         if pl['tag']: o['tag'] = pl['tag']
         if it.get('cmp'): o['cmp'] = it['cmp']
         z = QZ.get(pl['id'])
-        if z: o['qz'] = [z['s'], z['a'], z['ch'], z['y'], z['ko'], z['why']]   # [문장, 정답, 오답3, 읽기, 번역, 해설]
+        if z:
+            o['qz'] = [z['s'], z['a'], z['ch'], z['y'], z['ko'], z['why']]   # [문장, 정답, 오답3, 읽기, 번역, 해설, (후리가나: [문장, 정답, 오답3])]
+            if z.get('f'): o['qz'].append(z['f'])
         out.append(o)
-    rep = [f'[문법장] 뼈대 {len(P["items"])} · 작성 {len(out)} · 연습 문제 {sum(1 for o in out if o.get("qz"))} · 오류 {len(errors)} · 경고 {len(warns)} · 참고 {len(infos)}']
+    rep = [f'[문법장] 뼈대 {len(P["items"])} · 작성 {len(out)} · 연습 문제 {sum(1 for o in out if o.get("qz"))} · 후리가나 예문 {nf[0]} · 빈칸 문제 {nf[1]} · 오류 {len(errors)} · 경고 {len(warns)} · 참고 {len(infos)}']
     rep += ['ERR ' + x for x in errors] + ['WARN ' + x for x in warns] + ['INFO ' + x for x in infos]
     open(os.path.join(HERE, 'verify_bunpo.txt'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
     print('\n'.join(rep[:1 + len(errors) + len(warns)]))
