@@ -167,6 +167,9 @@ MANUAL = {('待つ', 'まつ'): [('もつ', '持つ'), ('たつ', '立つ'), ('�
           ('起きる', 'おきる'): [('いきる', '生きる'), ('おちる', '落ちる'), ('おりる', '降りる'), ('できる', 'できる')],
           ('終わる', 'おわる'): [('かわる', '変わる'), ('すわる', '座る'), ('さわる', 'さわる'), ('おこる', '怒る')],
           ('死ぬ', 'しぬ'): [('しる', '知る'), ('きる', '切る'), ('すむ', '住む'), ('しく', '敷く')],
+          ('泳ぐ', 'およぐ'): [('いそぐ', '急ぐ'), ('ぬぐ', '脱ぐ'), ('そそぐ', '注ぐ'), ('さわぐ', '騒ぐ')],
+          ('急ぐ', 'いそぐ'): [('およぐ', '泳ぐ'), ('ぬぐ', '脱ぐ'), ('そそぐ', '注ぐ'), ('さわぐ', '騒ぐ')],
+          ('運ぶ', 'はこぶ'): [('よぶ', '呼ぶ'), ('とぶ', '飛ぶ'), ('あそぶ', '遊ぶ'), ('ならぶ', '並ぶ')],
           ('別れる', 'わかれる'): [('わすれる', '忘れる'), ('われる', '割れる'), ('はなれる', '離れる'), ('つかれる', '疲れる')]}
 
 def word_pool(T):
@@ -175,13 +178,16 @@ def word_pool(T):
     for (w, y), t in T.items():
         tail = re.search(r'[ぁ-ゖ]*$', w).group(0)
         cat = t.get('c') or ('i' if tail.endswith('い') and tail else 'v' if tail and tail[-1] in 'うくぐすつぬぶむる' else 'n')
-        P.setdefault((cat, tail if cat in ('v', 'i') else ''), []).append((y, w))
+        if cat == 'v' and not t.get('gr'): continue      # 동사는 활용 그룹(5단·1단)을 아는 것만 — 다른 그룹이면 활용형 오답이 없는 말(見る→みります)이 됨
+        P.setdefault((cat, tail if cat in ('v', 'i') else '', t.get('gr') if cat == 'v' else ''), []).append((y, w))
     return P
 
 def pool_fill(w, y, t, P, valid, have, need):
     tail = re.search(r'[ぁ-ゖ]*$', w).group(0)
     cat = t.get('c') or ('i' if tail.endswith('い') and tail else 'v' if tail and tail[-1] in 'うくぐすつぬぶむる' else 'n')
-    L = P.get((cat, tail if cat in ('v', 'i') else ''), [])
+    L = P.get((cat, tail if cat in ('v', 'i') else '', t.get('gr') if cat == 'v' else ''), [])
+    if cat == 'v' and not t.get('gr'):      # 그룹을 모르는 동사: 같은 꼬리의 아무 그룹 (사전형으로만 쓰임)
+        L = [x for k, v in P.items() if k[0] == 'v' and k[1] == tail for x in v]
     sc = []
     for yy, ww in L:
         if ww == w or yy in valid or yy in have or abs(len(yy) - len(y)) > 1 or not HAN.search(ww): continue
@@ -209,8 +215,8 @@ def targets(FG):
     ok = lambda w: HAN.search(w) and all(c in KL for c in w if HAN.match(c))
     for x in V:
         w, y, c, k, lv = x[0], x[1], x[2], x[3], x[4]
-        if (w, y) in T: T[(w, y)]['c'] = c
-        elif ok(w): T[(w, y)] = dict(w=w, y=y, m=k, n=0, c=c)
+        if (w, y) in T: T[(w, y)].update(c=c, gr=x[5])
+        elif ok(w): T[(w, y)] = dict(w=w, y=y, m=k, n=0, c=c, gr=x[5])
     for g in range(1, 7):
         D = load_js(f'g{g}.js', 'K')
         for it in D['items']:
@@ -219,6 +225,18 @@ def targets(FG):
                 T[(e['w'], e['y'])] = dict(w=e['w'], y=e['y'], m=e['m'], n=0)
     for t in T.values():          # 활용 꼬리 판단용 (2단 동사 ～える 등): 꼬리 가나
         t.setdefault('c', None)
+    # 한 표기에 읽기가 여럿(明日 あした·あす, 十 じゅう·とお, 一日 いちにち·ついたち)이면 대표 읽기 하나만 문제로
+    #   대표 = 기출 읽기 → JLPT 단어 목록(N5 먼저) 읽기 → 나머지 (다른 읽기는 오답에서도 빠지므로, 대표가 아니면 '정답이 낯선' 문제가 됨)
+    lvof = {}
+    for x in V: lvof.setdefault((x[0], x[1]), x[4])
+    byw = {}
+    for (w, y), t in T.items(): byw.setdefault(w, []).append((w, y))
+    for w, keys in byw.items():
+        if len(keys) < 2: continue
+        best = sorted(keys, key=lambda k: (-T[k]['n'], -(lvof.get(k) or 0), k not in lvof))[0]
+        for k in keys:
+            if k != best: del T[k]
+        T[best]['amb'] = True        # 읽기가 둘 이상 알려진 말 → 낱말만 보여 주면 어느 읽기를 묻는지 모호 → 예문 속에서만 냄
     return T
 
 def sentences():
@@ -274,6 +292,11 @@ def main():
                             elif not HAN.search(rb) and surf.startswith(kp + rb) and any(HAN.search(x) for x, _ in segs[segs.index((rb, rt)) + 1:]): kp += rb; kr += rb
                             else: break
                         if not kp or not rd.startswith(kr) or kata2hira(surf[len(kp):]) != rd[len(kr):]: continue
+                        # 활용 꼬리(て·た·ます·ない…)까지 밑줄에 넣음: 持っ → 持って, 行き → 行きます (시험처럼, 발음도 끊기지 않게)
+                        k2 = i + 1
+                        while k2 < len(toks) and k2 < i + 4 and (toks[k2][3] == '助動詞' or (toks[k2][3] == '助詞' and toks[k2][0] in ('て', 'で'))) \
+                                and re.fullmatch(r'[ぁ-ゖ]+', toks[k2][0]):
+                            surf += toks[k2][0]; rd += kata2hira(toks[k2][1]); k2 += 1
                         rest = rd[len(kr):]
                     else: continue
                     key = (t['w'], t['y'])
@@ -286,7 +309,16 @@ def main():
                         if RUBY.sub(r'\1', a) != j[:s0] or RUBY.sub(r'\1', c) != j[e0:]: a, c = j[:s0], j[e0:]
                     else: a, c = j[:s0], j[e0:]
                     L.append((j, a, surf, c, rd, rest, y))
-    items, nsent, nodist = [], 0, 0
+    items, nsent, nodist, namb = [], 0, 0, 0
+    # 앱 단어장·한자 카드에 같은 표기의 다른 읽기가 있는 말 (학습자가 아는 다른 읽기)
+    KNOWN = {}
+    for x in load_js('vocab.js', 'VOCAB')['words']: KNOWN.setdefault(x[0], set()).add(x[1])
+    for g in range(1, 11):
+        try: Dg = load_js(f'g{g}.js', 'K')
+        except FileNotFoundError: continue
+        for it0 in Dg['items']:
+            for e in it0.get('ex', []): KNOWN.setdefault(e['w'], set()).add(e['y'])
+    ambiguous = lambda w, y, K: len(K.get(w, set()) - {y}) > 0
     say = []      # 🔊 녹음이 필요한 글 → src/n4_say.json (harvest_say.js 가 읽음): [열쇠, 종류, 표기, 읽기]
     POOL = word_pool(T)
     for (w, y), t in T.items():
@@ -316,9 +348,16 @@ def main():
             else: dd = None
             ss.append([a, surf, c, rd] + ([dd] if dd else []))
             say.append([j, 's', j, sy])
+            if surf != w: say.append([f'{surf}|{rd}', 'w', surf, rd])   # 🔊 낱말 = 밑줄 친 그 모양 그대로 (押して)
+        if t.get('amb') or ambiguous(w, y, KNOWN):
+            if not ss: namb += 1; continue          # 예문이 없으면 이 말은 빼고
+            amb_only = True
+        else: amb_only = False
         nsent += bool(ss)
         say.append([f'{w}|{y}', 'w', w, y])
-        items.append(dict(w=w, y=y, m=t['m'], n=t['n'], g=[[rb, rt or ''] for rb, rt in segs if HAN.search(rb)], d=d0, s=ss))
+        it = dict(w=w, y=y, m=t['m'], n=t['n'], g=[[rb, rt or ''] for rb, rt in segs if HAN.search(rb)], d=d0, s=ss)
+        if amb_only: it['so'] = 1          # 앱: 이 말은 낱말만 따로 내지 않고 예문으로만
+        items.append(it)
     # ── 글의 문법(접속사): 독해 지문에서 문장 첫 접속사 ──
     GROUPS = {'역접': ['でも', 'しかし', 'けれども', 'だが', 'ところが'], '결과': ['それで', 'だから', 'ですから', 'そこで'],
               '첨가': ['それに'], '계기': ['すると'], '예시': ['たとえば'], '선택': ['それとも']}
@@ -356,7 +395,7 @@ def main():
     write_index()
     from collections import Counter
     tc = Counter(d[1] for it in items for d in it['d'])
-    print(f'한자읽기 낱말 {len(items)} (기출 {sum(1 for i in items if i["n"])}) · 예문 있는 낱말 {nsent} · 오답 부족으로 뺀 낱말 {nodist} · 오답 종류 {dict(tc)}')
+    print(f'한자읽기 낱말 {len(items)} (기출 {sum(1 for i in items if i["n"])}) · 예문 있는 낱말 {nsent} · 오답 부족으로 뺀 낱말 {nodist} · 읽기가 여럿인데 예문이 없어 뺀 낱말 {namb} · 예문으로만 내는 낱말 {sum(1 for i in items if i.get("so"))} · 오답 종류 {dict(tc)}')
     print(f'글의 문법(접속사) {len(cloze)}문항 · {len(js.encode()) / 1e3:.0f}KB')
     rnd = random.Random(7)
     for it in rnd.sample(items, 15) + [i for i in items if i['w'] in ('押す', '赤い', '考える', '海', '紙', '地理', '特別だ', '二台', '待つ', '通る', '遠い', '習う')]:

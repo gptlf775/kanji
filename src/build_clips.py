@@ -19,13 +19,22 @@ from build_vocd import ja_word
 sys.stdout.reconfigure(encoding='utf-8')
 CDIR = os.path.join(ROOT, 'data', 'audio', 'c')
 
+# N4 연습의 손으로 쓴 문장: 음성 엔진·분석기가 다르게 읽기 쉬운 말 (私→わたくし, 日本→にっぽん, 重そう→じゅうそう, 何を→なんを, 世界中→せかいちゅう)
+J_FIX = [('私', 'わたし'), ('日本', 'にほん'), ('重そう', 'おもそう'), ('何を', 'なにを'), ('何も', 'なにも'), ('世界中', 'せかいじゅう')]
+
+# 음성 엔진이 낱말만 따로 읽을 때 틀리기 쉬운 말 (氷→ひょう 등, Whisper 검수 audit_n4audio.py 로 찾음) — 가나로 넣음
+KANA_W = set(json.load(open(os.path.join(HERE, 'clip_kana.json'), encoding='utf-8'))) if os.path.exists(os.path.join(HERE, 'clip_kana.json')) else set()
+
 def tts_of(tagger, kind, w, y, infos):
+    if kind == 'w' and f'{w}|{y}' in KANA_W: kind = 'k'
     if kind == 'w': return ja_word(tagger, w, y, infos)
     if kind == 's':
         try: return tts_text(tagger, w, y, infos, w[:12])
         except ValueError: return y.replace(' ', '').replace('　', '')
     if kind == 'g': return y
-    if kind == 'j': return w                               # 읽기가 따로 없는 완성문(N4 연습) — 글 그대로 음성 엔진이 읽음
+    if kind == 'j':                                        # 읽기가 따로 없는 완성문(N4 연습) — 글 그대로 읽히되, 잘못 읽기 쉬운 말은 가나로
+        for a, b in J_FIX: w = w.replace(a, b)
+        return w
     t = y                                                   # 가나
     if re.fullmatch(r'[ぁ-ゖー]+', t) and t[0] in 'はへ': t = kata(t)
     return t + ('' if t.endswith('ー') else '。')

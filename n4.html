@@ -432,7 +432,8 @@ const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.rand
 const pickOne = a => a[Math.random() * a.length | 0];
 const $ = q => document.querySelector(q);
 const store = { get() { try { return JSON.parse(localStorage.getItem('n4drill-v1') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('n4drill-v1', JSON.stringify(v)); } catch (e) {} } };
-const st = Object.assign({ w: {}, stat: {}, rec: {}, due: {}, n: {}, hide: true, dk: null }, store.get());
+const st = Object.assign({ stat: {}, deck: {}, used: [], hide: true, dk: null }, store.get());
+delete st.rec; delete st.due; delete st.n; delete st.w;   // 예전 방식(무작위+최근 제외)의 기록은 버림
 const save = () => store.set(st);
 const TYPE = { r: '같은 한자의 다른 읽기', l: '장음(う·い·お) 넣기·빼기 함정', d: '탁음·청음 함정', s: '촉음(っ) 함정', y: '요음(ゃゅょ) 함정', w: '다른 낱말의 읽기' };
 const blank = '<span class="bl">（　　）</span>';
@@ -458,20 +459,37 @@ function say(t) {
 }
 const sayBtns = list => `<div class="says">${list.filter(x => x[1]).map(([lab, key]) => `<button class="sayb" data-say="${esc(key)}">🔊 ${lab}</button>`).join('')}</div>`;
 
-/* 문제 고르기: 최근에 나온 것은 빼고, 틀린 적 있는 것은 더 자주, 틀린 문제는 4~7문제 뒤에 다시 */
-let fromDue = false;   // 이번 문제가 '틀려서 다시 나온' 문제인지 (또 틀려도 곧바로 또 넣지 않음 — 같은 문제만 맴돌지 않게)
-function pickW(cat, list, wf) {
-  const rec = st.rec[cat] || [], due = (st.due[cat] || []).filter(d => d.at <= (st.n[cat] || 0));
-  fromDue = false;
-  if (due.length) { const d = due[0]; st.due[cat] = st.due[cat].filter(x => x !== d); const it = list.find(x => x.id === d.id); if (it) { fromDue = true; return it; } }
-  let tot = 0;
-  const ws = list.map(x => { let w = (wf ? wf(x) : 1) * (1 + 2 * Math.min(3, st.w[x.id] || 0)); if (rec.includes(x.id)) w = 0; tot += w; return w; });
-  if (!tot) { st.rec[cat] = []; return pickOne(list); }
-  let r = Math.random() * tot;
-  for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; }
-  return list[list.length - 1];
+/* 문제 고르기 = 카드 한 벌을 섞어 차례로 (한 바퀴를 다 돌기 전에는 같은 문제가 다시 나오지 않음)
+   · 한 바퀴가 끝나면 다시 섞되, 바로 전 바퀴의 끝 부분은 새 바퀴의 끝으로 보냄 (경계에서 연달아 나오지 않게)
+   · 틀린 문제는 다시 냄: 처음 틀리면 약 10문제 뒤, 그때 또 틀리면 약 30문제 뒤 (최대 2번) — 다시 나와서 맞히면 그 바퀴에서는 끝
+   · 한자읽기는 기출어가 바퀴의 앞쪽에 오도록 (시험 직전용) */
+const GAP = { k: [10, 30], g: [10, 30], s: [8, 20], c: [6, 12] };
+let fromAgain = false;
+function deckNext(cat, list, front) {
+  const D = st.deck[cat], sig = list.length;
+  let d = D && D.sig === sig && D.pos < D.order.length ? D : null;
+  if (!d) {
+    const ids = list.map(x => x.id), fr = new Set(front ? list.filter(front).map(x => x.id) : []);
+    let order = ids.map(id => [Math.random() * (fr.has(id) ? 0.45 : 1), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    if (D && D.order) { const tail = new Set(D.order.slice(-Math.min(40, list.length >> 2))); order = order.filter(i => !tail.has(i)).concat(order.filter(i => tail.has(i))); }
+    d = st.deck[cat] = { sig, order, pos: 0, again: {}, round: (D && D.round || 0) + 1 };
+  }
+  if (Array.isArray(d.again)) d.again = {};
+  const id = d.order[d.pos++];
+  fromAgain = id in d.again;
+  return list.find(x => x.id === id) || list[0];
 }
-function seen(cat, id, size) { const r = st.rec[cat] = (st.rec[cat] || []).filter(x => x !== id); r.push(id); while (r.length > size) r.shift(); st.n[cat] = (st.n[cat] || 0) + 1; }
+function deckAgain(cat, id) {   // 틀린 문제를 뒤에 다시 넣음 (처음 → GAP[0], 두 번째 → GAP[1], 그 뒤로는 다음 바퀴에)
+  const d = st.deck[cat], gaps = GAP[cat];
+  if (!d || !gaps) return;
+  const n = d.again[id] || 0;
+  if (n >= gaps.length) return;
+  const gap = gaps[n] + (Math.random() * 4 | 0);
+  d.order.splice(Math.min(d.order.length, d.pos + gap), 0, id); d.again[id] = n + 1;
+}
+/* 같은 문장이 다른 문제로 또 나오지 않게: 최근 600문장 (한자읽기 예문·문법 완성문 공통) */
+const used = new Set(st.used || []);
+function markUsed(t) { if (!t) return; used.add(t); st.used = [...used].slice(-600); }
 
 /* ── 영역별 문제 만들기 (q = {id, kind, prompt, pre(문제 위 글), pcs(조각), opts:[[html, 정답?, 오답 설명]], exp, one}) ── */
 let KL = [], GQ = [], SQ = [], CQ = [], DK = [];
@@ -485,23 +503,26 @@ function build() {
 }
 const CAT = {
   k: { name: '한자읽기', ic: '漢', sub: () => `${KL.length.toLocaleString()}낱말 · 기출 ${KL.filter(x => x.n).length}개 · 문장 속 활용형까지`, next() {
-    const it = pickW('k', KL, x => x.n ? 3 + x.n : 1); seen('k', it.id, 60);
-    const s = it.s.length && Math.random() < 0.85 ? pickOne(it.s) : null;
+    const it = deckNext('k', KL, x => x.n);
+    const fresh = it.s.filter(x => !used.has(plainR(x[0]) + x[1] + plainR(x[2])));   // 이미 본 문장은 빼고
+    const s = fresh.length ? pickOne(fresh) : it.so ? pickOne(it.s) : null;   // so = 읽기가 여럿인 말(明日 あした·あす) → 늘 예문 속에서
+    if (s) markUsed(plainR(s[0]) + s[1] + plainR(s[2]));
     const right = s ? s[3] : it.y, pool = (s && s[4]) || it.d;
     const p = shuf(pool.filter(d => d[0] !== right)), pick = [], types = new Set();
     for (const d of p) if (pick.length < 3 && !types.has(d[1]) && !pick.some(x => x[0] === d[0])) { pick.push(d); types.add(d[1]); }
     for (const d of p) if (pick.length < 3 && !pick.some(x => x[0] === d[0])) pick.push(d);
     const opts = shuf([[esc(right), true]].concat(pick.map(d => [esc(d[0]), false, d[1] === 'w' && d[2] ? `${d[2]}의 읽기` : TYPE[d[1]]])));
     const seg = it.g.filter(g => g[1]).map(g => `${esc(g[0])}=${esc(g[1])}`).join(' · ');
-    const wkey = it.w + '|' + it.y, skey = s ? plainR(s[0]) + s[1] + plainR(s[2]) : '';
+    const wkey = s && s[1] !== it.w ? s[1] + '|' + s[3] : it.w + '|' + it.y, skey = s ? plainR(s[0]) + s[1] + plainR(s[2]) : '';   // 낱말 = 밑줄 친 모양 그대로
     return { id: it.id, say: wkey, btns: [['낱말', wkey], ['문장', skey]], kind: `<span class="tag">한자읽기</span>${it.n ? `<span class="tag gs">기출 ${it.n}회</span>` : ''}`, ask: '밑줄 친 말은 어떻게 읽습니까?',
       prompt: s ? `<div class="q jp">${R(esc(s[0]))}<u>${esc(s[1])}</u>${R(esc(s[2]))}</div>` : `<div class="q big jp"><u>${esc(it.w)}</u></div>`, opts,
       exp: `<div class="full jp"><b>${esc(s ? s[1] : it.w)}</b> = ${esc(right)}</div><b class="jp">${esc(it.w)}</b>(${esc(it.y)}) ${esc(it.m)}${seg ? ` · <span class="jp">${seg}</span>` : ''}` };
   } },
   g: { name: '문법', ic: '文', sub: () => `${GQ.length}문항 · 문법장 빈칸 + 접속사·형태`, next() {
-    const it = pickW('g', GQ); seen('g', it.id, Math.min(80, GQ.length >> 1));
+    const it = deckNext('g', GQ);
     if (it.p) {
       const p = it.p, [s, a, ch, y, ko, why, F] = p.qz, fs = F ? F[0] : s, fa = F ? F[1] : a, fch = F ? F[2] : ch;
+      markUsed(s.replace('（　　）', a));
       return { id: it.id, say: y, btns: [['문장 듣기', y]], kind: `<span class="tag">N${p.lv} 문법</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
         prompt: `<div class="q jp">${R(esc(fs)).replace('（　　）', blank)}</div>`,
         opts: shuf([[R(esc(fa)), true]].concat(fch.map(c => [R(esc(c)), false]))),
@@ -514,7 +535,7 @@ const CAT = {
       exp: `${esc(g[2])}<div class="full jp">${esc(g[0].replace('（　）', g[1][0]))}</div>` };
   } },
   s: { name: '★ 문장 만들기', ic: '★', sub: () => `${SQ.length}문항 · 조각 순서와 ★ 칸이 매번 바뀜`, next() {
-    const it = pickW('s', SQ); seen('s', it.id, Math.min(30, SQ.length >> 1));
+    const it = deckNext('s', SQ);
     const [pre, pcs, post, allow, note] = it.s, star = pickOne(allow || [0, 1, 2, 3]);
     const shown = shuf(pcs.slice()), ans = shown.indexOf(pcs[star]);
     const blanks = [0, 1, 2, 3].map(i => `<span class="bl${i === star ? ' st' : ''}">${i === star ? '★' : '　'}</span>`).join('');
@@ -525,7 +546,7 @@ const CAT = {
       exp: `<div class="full jp">${esc(pre)} <b>${pcs.map(esc).join(' ')}</b> ${esc(post)}</div>순서: ${order} · ★은 ${star + 1}번째 칸<br>${esc(note)}` };
   } },
   c: { name: '글의 문법', ic: '綴', sub: () => `${CQ.length}문항 · 글 속 빈칸 (접속사·문형)`, next() {
-    const it = pickW('c', CQ); seen('c', it.id, Math.min(20, CQ.length >> 1));
+    const it = deckNext('c', CQ);
     if (it.c) {
       const c = it.c, txt = c.text, pre = txt.slice(0, c.at), post = txt.slice(c.at + c.a.length);
       return { id: it.id, btns: [['지문 듣기', c.text]], kind: `<span class="tag">N${c.lv} 글의 문법</span>`, ask: '빈칸에 들어갈 가장 알맞은 것은?',
@@ -543,7 +564,7 @@ const CAT = {
     let cur = st.dk && DK.find(d => d.id === st.dk.id);
     if (!cur || st.dk.k >= cur.qs.length) {
       const L = DK.map(d => ({ id: 'd:' + d.id, d }));
-      cur = pickW('d', L, x => x.d.lv === 4 ? 2 : 1).d; seen('d', 'd:' + cur.id, Math.min(40, DK.length >> 1)); st.dk = { id: cur.id, k: 0 };
+      cur = deckNext('d', L).d; st.dk = { id: cur.id, k: 0 };
     }
     const k = st.dk.k, q = cur.qs[k], opts = q.fc || [q.a].concat(q.ch);
     const T = { short: '짧은 글', mid: '중간 글', info: '정보 찾기' };
@@ -564,7 +585,7 @@ function head() {
 }
 function menu() {
   cat = null; head(); $('#dock').hidden = true;
-  $('#main').innerHTML = `<p class="lead">영역을 고르면 한 문제씩 끝없이 나옵니다. 답을 고르면 맞든 틀리든 해설이 나오고, 「확인」을 누르면 다음 문제입니다. 틀린 문제는 몇 문제 뒤에 다시 나오고, 자주 틀린 것일수록 더 자주 나옵니다.</p>
+  $('#main').innerHTML = `<p class="lead">영역을 고르면 한 문제씩 끝없이 나옵니다. 답을 고르면 맞든 틀리든 해설이 나오고, 「확인」을 누르면 다음 문제입니다. 영역마다 모든 문제를 한 바퀴 섞어서 내므로, 한 바퀴를 다 풀기 전에는 같은 문제가 다시 나오지 않습니다(한자읽기 1,110문제). 틀린 문제만 다시 나옵니다 — 처음 틀리면 약 10문제 뒤, 또 틀리면 약 30문제 뒤.</p>
   <p style="margin:10px 0 0"><button class="chip ${st.auto !== false ? 'on' : ''}" id="autoSay">🔊 답하면 자동 듣기 ${st.auto !== false ? '켬' : '끔'}</button></p>
   <div class="menu">${Object.entries(CAT).map(([id, c]) => { const s = st.stat[id] || { ok: 0, n: 0 }, pc = s.n ? Math.round(s.ok / s.n * 100) : 0;
     return `<button class="cat" data-cat="${id}"><span class="ic jp">${c.ic}</span><b>${c.name}</b><span class="rt">${id === 'r' ? '' : s.n ? `<strong>${pc}%</strong>${s.ok}/${s.n}` : '<strong>시작</strong>'}</span><small>${c.sub()}</small>${id === 'r' ? '' : `<span class="meter"><i style="width:${pc}%"></i></span>`}</button>`; }).join('')}</div>
@@ -573,7 +594,7 @@ function menu() {
 }
 function ask() {
   answered = false; $('#dock').hidden = true;
-  Q = CAT[cat].next(); Q.again = fromDue; save();
+  Q = CAT[cat].next(); Q.again = fromAgain; save();
   $('#main').innerHTML = `<div class="card" id="qc"><div class="kind">${Q.kind}</div>${Q.ask ? `<div style="font-size:14px;color:var(--sub);margin-top:4px">${Q.ask}</div>` : ''}${Q.prompt}
     <div class="opts ${Q.one || Q.opts.some(o => o[0].replace(/<[^>]+>/g, '').length > 9) ? 'one' : ''}">${Q.opts.map((o, k) => `<button class="opt jp" data-k="${k}"><i>${k + 1}</i><span>${o[0]}</span></button>`).join('')}</div><div id="ex"></div></div>`;
   head(); window.scrollTo(0, 0);
@@ -582,7 +603,7 @@ function choose(k) {
   if (answered) return; answered = true;
   const ok = !!Q.opts[k][1], s = st.stat[cat] = st.stat[cat] || { ok: 0, n: 0, run: 0 };
   s.n++; if (ok) { s.ok++; s.run = (s.run || 0) + 1; } else s.run = 0;
-  if (ok) { if (st.w[Q.id]) st.w[Q.id]--; } else { st.w[Q.id] = Math.min(5, (st.w[Q.id] || 0) + 1); if (!Q.dk && !Q.again) (st.due[cat] = st.due[cat] || []).push({ id: Q.id, at: (st.n[cat] || 0) + 4 + (Math.random() * 4 | 0) }); }
+  if (!ok && !Q.dk) deckAgain(cat, Q.id);
   if (Q.dk) st.dk.k++;
   save();
   const btns = document.querySelectorAll('#qc .opt');
