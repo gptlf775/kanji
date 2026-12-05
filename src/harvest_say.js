@@ -82,6 +82,19 @@ if (fs.existsSync(path.join(ROOT, 'data', 'dokkai.js'))) {
   load('dokkai.js');
   for (const d of DOKKAI.items) if (d.t !== 'info') add(d.text, 's', d.text.replace(/\n/g, ''), d.y.replace(/\n/g, ' '));
 }
+// ⑧ N4 항목별 연습(n4.html): 한자읽기 낱말·예문(src/n4_say.json — build_n4drill.py) + 손으로 쓴 문법·문장 만들기·글의 문법 완성문
+//    열쇠는 n4.html 의 n4Full* 과 같은 규칙 (빈칸에 정답을 넣고 띄어쓰기를 뺀 문장) — 종류 j = 글 그대로 읽힘
+const n4say = path.join(__dirname, 'n4_say.json');
+if (fs.existsSync(n4say)) for (const [k, kind, w, y] of JSON.parse(fs.readFileSync(n4say, 'utf8'))) add(k, kind, w, y);
+{
+  const n4 = fs.readFileSync(path.join(ROOT, 'n4.html'), 'utf8').replace(/\r\n/g, '\n');
+  const grab = name => vm.runInThisContext('(' + n4.match(new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\n\\]);\\n'))[1] + ')');
+  const G = grab('G'), S = grab('S'), P = grab('P');
+  const strip = s => s.replace(/[\s　]/g, '');
+  for (const g of G) { const t = strip(g[0].replace('（　）', g[1][0])); add(t, 'j', t, t); }
+  for (const s of S) { const t = strip(s[0] + s[1].join('') + s[2]); add(t, 'j', t, t); }
+  for (const ps of P) { const t = strip(ps.p.map(x => x.replace(/\{(\d)\}/g, (m, d) => ps.q[d - 1][0][0])).join('')); add(t, 'j', t, t); }
+}
 add('こんにちは', 's', 'こんにちは', 'こんにちは');
 
 const arr = [...out.entries()].map(([k, v]) => [k, ...v]);

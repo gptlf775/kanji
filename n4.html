@@ -60,6 +60,8 @@ h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.1;letter-spacing:-.02em
 .exp .full{font-size:17px;margin:4px 0}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
 .dock[hidden]{display:none}
+.says{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sayb{border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);border-radius:99px;padding:8px 14px;font:600 15px/1 inherit;min-height:42px;cursor:pointer}
 .go{width:min(728px,100%);min-height:54px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:700 18px/1 inherit;cursor:pointer}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 13px;font:600 14px/1 inherit;cursor:pointer;min-height:40px}
 .chip.on{border-color:var(--blue);color:var(--blue);background:var(--blue2)}
@@ -434,6 +436,27 @@ const st = Object.assign({ w: {}, stat: {}, rec: {}, due: {}, n: {}, hide: true,
 const save = () => store.set(st);
 const TYPE = { r: '같은 한자의 다른 읽기', l: '장음(う·い·お) 넣기·빼기 함정', d: '탁음·청음 함정', s: '촉음(っ) 함정', y: '요음(ゃゅょ) 함정', w: '다른 낱말의 읽기' };
 const blank = '<span class="bl">（　　）</span>';
+const plainR = s => String(s).replace(/\{([^|}]+)\|[^}]+\}/g, '$1');
+
+/* 🔊 발음: 앱의 원어민 녹음(data/clips.js → data/audio/c/{id}.mp3) — 녹음이 없거나 재생이 안 되면 휴대폰 기본 음성
+   열쇠: 낱말 '표기|읽기' · 문장은 글 그대로 (띄어쓰기는 빼고도 찾음) */
+const clipOf = t => { const M = window.CLIPS && CLIPS.m; if (!M || !t) return null; return M[t] || M[t.replace(/[\s　]/g, '')] || null; };
+const clipFor = t => { const bar = t.indexOf('|'), plain = bar > 0 ? t.slice(bar + 1) : t; return clipOf(t) || ((bar < 0 || t.slice(0, bar) === plain) ? clipOf(plain) : null); };
+const AU = new Audio(); AU.preload = 'auto';
+let jaVoice = null;
+const pickV = () => { try { jaVoice = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+function tts(t) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.9; if (jaVoice) u.voice = jaVoice; speechSynthesis.speak(u); } catch (e) {} }
+function say(t) {
+  if (!t) return;
+  const id = clipFor(t), plain = plainR(t.includes('|') ? t.slice(t.indexOf('|') + 1) : t);
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  AU.pause();
+  if (!id) return tts(plain);
+  AU.src = `data/audio/c/${id}.mp3`; AU.currentTime = 0;
+  const p = AU.play(); if (p && p.catch) p.catch(() => tts(plain));
+}
+const sayBtns = list => `<div class="says">${list.filter(x => x[1]).map(([lab, key]) => `<button class="sayb" data-say="${esc(key)}">🔊 ${lab}</button>`).join('')}</div>`;
 
 /* 문제 고르기: 최근에 나온 것은 빼고, 틀린 적 있는 것은 더 자주, 틀린 문제는 4~7문제 뒤에 다시 */
 let fromDue = false;   // 이번 문제가 '틀려서 다시 나온' 문제인지 (또 틀려도 곧바로 또 넣지 않음 — 같은 문제만 맴돌지 않게)
@@ -470,7 +493,8 @@ const CAT = {
     for (const d of p) if (pick.length < 3 && !pick.some(x => x[0] === d[0])) pick.push(d);
     const opts = shuf([[esc(right), true]].concat(pick.map(d => [esc(d[0]), false, d[1] === 'w' && d[2] ? `${d[2]}의 읽기` : TYPE[d[1]]])));
     const seg = it.g.filter(g => g[1]).map(g => `${esc(g[0])}=${esc(g[1])}`).join(' · ');
-    return { id: it.id, kind: `<span class="tag">한자읽기</span>${it.n ? `<span class="tag gs">기출 ${it.n}회</span>` : ''}`, ask: '밑줄 친 말은 어떻게 읽습니까?',
+    const wkey = it.w + '|' + it.y, skey = s ? plainR(s[0]) + s[1] + plainR(s[2]) : '';
+    return { id: it.id, say: wkey, btns: [['낱말', wkey], ['문장', skey]], kind: `<span class="tag">한자읽기</span>${it.n ? `<span class="tag gs">기출 ${it.n}회</span>` : ''}`, ask: '밑줄 친 말은 어떻게 읽습니까?',
       prompt: s ? `<div class="q jp">${R(esc(s[0]))}<u>${esc(s[1])}</u>${R(esc(s[2]))}</div>` : `<div class="q big jp"><u>${esc(it.w)}</u></div>`, opts,
       exp: `<div class="full jp"><b>${esc(s ? s[1] : it.w)}</b> = ${esc(right)}</div><b class="jp">${esc(it.w)}</b>(${esc(it.y)}) ${esc(it.m)}${seg ? ` · <span class="jp">${seg}</span>` : ''}` };
   } },
@@ -478,13 +502,13 @@ const CAT = {
     const it = pickW('g', GQ); seen('g', it.id, Math.min(80, GQ.length >> 1));
     if (it.p) {
       const p = it.p, [s, a, ch, y, ko, why, F] = p.qz, fs = F ? F[0] : s, fa = F ? F[1] : a, fch = F ? F[2] : ch;
-      return { id: it.id, kind: `<span class="tag">N${p.lv} 문법</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
+      return { id: it.id, say: y, btns: [['문장 듣기', y]], kind: `<span class="tag">N${p.lv} 문법</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
         prompt: `<div class="q jp">${R(esc(fs)).replace('（　　）', blank)}</div>`,
         opts: shuf([[R(esc(fa)), true]].concat(fch.map(c => [R(esc(c)), false]))),
         exp: `${esc(why)}<div class="full jp">${R(esc(fs.replace('（　　）', fa)))}</div><span class="jp">${esc(y)}</span><br>${esc(ko)}<br>문형: <b class="jp">${esc(p.p)}</b>` };
     }
-    const g = it.g;
-    return { id: it.id, kind: `<span class="tag">${+it.id.slice(2) < 8 ? '접속사' : 'N4 문법'}</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
+    const g = it.g, full = g[0].replace('（　）', g[1][0]);
+    return { id: it.id, say: full, btns: [['문장 듣기', full]], kind: `<span class="tag">${+it.id.slice(2) < 8 ? '접속사' : 'N4 문법'}</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
       prompt: `<div class="q jp">${esc(g[0]).replace('（　）', blank)}</div>`,
       opts: shuf([[esc(g[1][0]), true]].concat(g[1].slice(1).map(c => [esc(c), false]))),
       exp: `${esc(g[2])}<div class="full jp">${esc(g[0].replace('（　）', g[1][0]))}</div>` };
@@ -494,8 +518,8 @@ const CAT = {
     const [pre, pcs, post, allow, note] = it.s, star = pickOne(allow || [0, 1, 2, 3]);
     const shown = shuf(pcs.slice()), ans = shown.indexOf(pcs[star]);
     const blanks = [0, 1, 2, 3].map(i => `<span class="bl${i === star ? ' st' : ''}">${i === star ? '★' : '　'}</span>`).join('');
-    const order = pcs.map(p => shown.indexOf(p) + 1).join(' → ');
-    return { id: it.id, kind: '<span class="tag">문장 만들기</span>', ask: '네 조각을 모두 넣어 문장을 만들 때 ★에 들어갈 것은?',
+    const order = pcs.map(p => shown.indexOf(p) + 1).join(' → '), full = pre + pcs.join('') + post;
+    return { id: it.id, say: full, btns: [['문장 듣기', full]], kind: '<span class="tag">문장 만들기</span>', ask: '네 조각을 모두 넣어 문장을 만들 때 ★에 들어갈 것은?',
       prompt: `<div class="q jp">${esc(pre)} ${blanks} ${esc(post)}</div><div class="pcs jp">${shown.map((p, k) => `<span><b>${k + 1}</b>${esc(p)}</span>`).join('')}</div>`,
       opts: shown.map((p, k) => [esc(p), k === ans]),
       exp: `<div class="full jp">${esc(pre)} <b>${pcs.map(esc).join(' ')}</b> ${esc(post)}</div>순서: ${order} · ★은 ${star + 1}번째 칸<br>${esc(note)}` };
@@ -504,13 +528,14 @@ const CAT = {
     const it = pickW('c', CQ); seen('c', it.id, Math.min(20, CQ.length >> 1));
     if (it.c) {
       const c = it.c, txt = c.text, pre = txt.slice(0, c.at), post = txt.slice(c.at + c.a.length);
-      return { id: it.id, kind: `<span class="tag">N${c.lv} 글의 문법</span>`, ask: '빈칸에 들어갈 가장 알맞은 것은?',
+      return { id: it.id, btns: [['지문 듣기', c.text]], kind: `<span class="tag">N${c.lv} 글의 문법</span>`, ask: '빈칸에 들어갈 가장 알맞은 것은?',
         prompt: `<div class="pass jp"><h3>${esc(c.title)}</h3>${esc(pre)}<span class="box on">？</span>${esc(post)}</div>`,
         opts: shuf(c.o.map((o, k) => [esc(o), k === 0])), exp: `${esc(c.why)} → <b class="jp">${esc(c.a)}</b><details><summary>번역 보기</summary>${esc(c.ko)}</details>` };
     }
     const ps = P[it.pi], q = ps.q[it.k];
     const body = ps.p.map(t => esc(t).replace(/\{(\d)\}/g, (m, d) => `<span class="box${+d === it.k + 1 ? ' on' : ''}">${d}</span>`)).join('\n');
-    return { id: it.id, kind: '<span class="tag">N4 글의 문법</span>', ask: `빈칸 ${it.k + 1}에 들어갈 가장 알맞은 것은?`, one: true,
+    const pfull = ps.p.map(x => x.replace(/\{(\d)\}/g, (m, d) => ps.q[d - 1][0][0])).join('');
+    return { id: it.id, btns: [['글 듣기 (정답을 넣은 글)', pfull]], kind: '<span class="tag">N4 글의 문법</span>', ask: `빈칸 ${it.k + 1}에 들어갈 가장 알맞은 것은?`, one: true,
       prompt: `<div class="pass jp"><h3>${esc(ps.t)}</h3>${body}</div>`,
       opts: shuf(q[0].map((o, k) => [esc(o), k === 0])), exp: `${esc(q[1])}<details><summary>번역 보기</summary>${esc(ps.ko)}</details>` };
   } },
@@ -522,7 +547,7 @@ const CAT = {
     }
     const k = st.dk.k, q = cur.qs[k], opts = q.fc || [q.a].concat(q.ch);
     const T = { short: '짧은 글', mid: '중간 글', info: '정보 찾기' };
-    return { id: 'd:' + cur.id + ':' + k, dk: true, kind: `<span class="tag">N${cur.lv} ${T[cur.t]}</span><span>${esc(cur.title)} · 문제 ${k + 1}/${cur.qs.length}</span>`, ask: '', one: true,
+    return { id: 'd:' + cur.id + ':' + k, dk: true, btns: [['지문 듣기', cur.t !== 'info' ? cur.text : '']], kind: `<span class="tag">N${cur.lv} ${T[cur.t]}</span><span>${esc(cur.title)} · 문제 ${k + 1}/${cur.qs.length}</span>`, ask: '', one: true,
       prompt: `<div class="pass jp">${R(esc(cur.f || cur.text))}</div><div class="q jp" style="font-size:18px;font-weight:600">${R(esc(q.fq || q.q))}</div>`,
       opts: shuf(opts.map((o, j) => [R(esc(o)), j === 0])),
       exp: `${esc(q.why)}<br>근거: <span class="jp">「${esc(q.ev)}」</span>${k === cur.qs.length - 1 ? `<details><summary>번역 보기</summary>${esc(cur.ko)}</details>` : ''}` };
@@ -540,6 +565,7 @@ function head() {
 function menu() {
   cat = null; head(); $('#dock').hidden = true;
   $('#main').innerHTML = `<p class="lead">영역을 고르면 한 문제씩 끝없이 나옵니다. 답을 고르면 맞든 틀리든 해설이 나오고, 「확인」을 누르면 다음 문제입니다. 틀린 문제는 몇 문제 뒤에 다시 나오고, 자주 틀린 것일수록 더 자주 나옵니다.</p>
+  <p style="margin:10px 0 0"><button class="chip ${st.auto !== false ? 'on' : ''}" id="autoSay">🔊 답하면 자동 듣기 ${st.auto !== false ? '켬' : '끔'}</button></p>
   <div class="menu">${Object.entries(CAT).map(([id, c]) => { const s = st.stat[id] || { ok: 0, n: 0 }, pc = s.n ? Math.round(s.ok / s.n * 100) : 0;
     return `<button class="cat" data-cat="${id}"><span class="ic jp">${c.ic}</span><b>${c.name}</b><span class="rt">${id === 'r' ? '' : s.n ? `<strong>${pc}%</strong>${s.ok}/${s.n}` : '<strong>시작</strong>'}</span><small>${c.sub()}</small>${id === 'r' ? '' : `<span class="meter"><i style="width:${pc}%"></i></span>`}</button>`; }).join('')}</div>
   <p class="note">한자읽기 문제는 앱의 단어장·한자 카드 예문으로 만들고, 오답은 장음·탁음·촉음·요음·같은 한자의 다른 읽기·비슷한 낱말 읽기로 헷갈리게 만듭니다. 기출 한자어(2000~2025)는 더 자주 나옵니다.</p>`;
@@ -563,8 +589,9 @@ function choose(k) {
   btns.forEach((b, i) => { if (Q.opts[i][1]) b.classList.add('r'); else if (i === k) b.classList.add('w'); });
   const wrongs = Q.opts.map((o, i) => [o, i]).filter(([o]) => !o[1] && o[2]);
   $('#ex').innerHTML = `<div class="exp"><span class="res ${ok ? 'o' : 'x'}">${ok ? '⭕ 정답!' : '❌ 오답 · 정답은 ' + (Q.opts.findIndex(o => o[1]) + 1) + '번'}</span>${Q.exp}
-    ${wrongs.length ? `<ul>${wrongs.map(([o, i]) => `<li><span class="jp">${i + 1} ${o[0]}</span> — ${esc(o[2])}</li>`).join('')}</ul>` : ''}</div>`;
+    ${wrongs.length ? `<ul>${wrongs.map(([o, i]) => `<li><span class="jp">${i + 1} ${o[0]}</span> — ${esc(o[2])}</li>`).join('')}</ul>` : ''}${Q.btns ? sayBtns(Q.btns) : ''}</div>`;
   head(); $('#dock').hidden = false; $('#go').focus({ preventScroll: true });
+  if (st.auto !== false && Q.say) say(Q.say);   // 답을 고르면 정답(낱말·완성 문장)을 들려줌 — 영역 목록에서 끌 수 있음
 }
 function review() {
   cat = 'r'; head(); $('#dock').hidden = true;
@@ -591,7 +618,9 @@ document.addEventListener('click', e => {
   if (t.dataset.cat) return open(t.dataset.cat);
   if (t.id === 'toMenu') { if (history.state && history.state.c) history.back(); else menu(); return; }
   if (t.classList.contains('opt') && t.closest('#qc')) return choose(+t.dataset.k);
-  if (t.id === 'go') return ask();
+  if (t.id === 'go') { AU.pause(); return ask(); }
+  if (t.dataset.say !== undefined) return say(t.dataset.say);
+  if (t.id === 'autoSay') { st.auto = st.auto === false; save(); return menu(); }
   if (t.id === 'hideY') { st.hide = !st.hide; save(); return review(); }
   if (t.classList.contains('vw')) t.classList.toggle('open');
 });
@@ -600,7 +629,7 @@ document.addEventListener('keydown', e => { if (!cat || cat === 'r') return; if 
 const load = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
 (async () => {
   await load('data/index.js?t=' + Date.now());
-  await Promise.all([['n4drill', 'N4D_VER'], ['bunpo', 'BUNPO_VER'], ['dokkai', 'DOKKAI_VER']].map(([f, v]) => load(`data/${f}.js?v=${window[v] || Date.now()}`)));
+  await Promise.all([['n4drill', 'N4D_VER'], ['bunpo', 'BUNPO_VER'], ['dokkai', 'DOKKAI_VER'], ['clips', 'CLIPS_VER']].map(([f, v]) => load(`data/${f}.js?v=${window[v] || Date.now()}`)));
   build();
   if (!KL.length) $('#main').innerHTML = '<p class="loading">⚠ 문제 자료를 불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요.</p>';
   else menu();

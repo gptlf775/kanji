@@ -25,6 +25,7 @@ def tts_of(tagger, kind, w, y, infos):
         try: return tts_text(tagger, w, y, infos, w[:12])
         except ValueError: return y.replace(' ', '').replace('　', '')
     if kind == 'g': return y
+    if kind == 'j': return w                               # 읽기가 따로 없는 완성문(N4 연습) — 글 그대로 음성 엔진이 읽음
     t = y                                                   # 가나
     if re.fullmatch(r'[ぁ-ゖー]+', t) and t[0] in 'はへ': t = kata(t)
     return t + ('' if t.endswith('ー') else '。')

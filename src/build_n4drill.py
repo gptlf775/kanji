@@ -285,8 +285,9 @@ def main():
                         a, b, c = split_ann(ann, [s0, e0])
                         if RUBY.sub(r'\1', a) != j[:s0] or RUBY.sub(r'\1', c) != j[e0:]: a, c = j[:s0], j[e0:]
                     else: a, c = j[:s0], j[e0:]
-                    L.append((j, a, surf, c, rd, rest))
+                    L.append((j, a, surf, c, rd, rest, y))
     items, nsent, nodist = [], 0, 0
+    say = []      # 🔊 녹음이 필요한 글 → src/n4_say.json (harvest_say.js 가 읽음): [열쇠, 종류, 표기, 읽기]
     POOL = word_pool(T)
     for (w, y), t in T.items():
         segs = find_segs(w, y, FG, KR) or [(w, y)]
@@ -297,7 +298,7 @@ def main():
             if yy not in valid and all(yy != d[0] for d in d0): d0.append([yy, 'w', ww if ww != '—' else ''])
         if len(d0) < 3: nodist += 1; continue
         ss = []
-        for j, a, surf, c, rd, rest in sorted(hits.get((w, y), []), key=lambda h: len(h[0]))[:3]:
+        for j, a, surf, c, rd, rest, sy in sorted(hits.get((w, y), []), key=lambda h: len(h[0]))[:3]:
             if rest:
                 # 활용형(押して): 어간(마지막 한자까지) 읽기만 바꾸고 활용 꼬리(して)는 그대로
                 last = max(k for k, (rb, rt) in enumerate(segs) if HAN.search(rb))
@@ -314,7 +315,9 @@ def main():
                 if len(dd) < 3: continue
             else: dd = None
             ss.append([a, surf, c, rd] + ([dd] if dd else []))
+            say.append([j, 's', j, sy])
         nsent += bool(ss)
+        say.append([f'{w}|{y}', 'w', w, y])
         items.append(dict(w=w, y=y, m=t['m'], n=t['n'], g=[[rb, rt or ''] for rb, rt in segs if HAN.search(rb)], d=d0, s=ss))
     # ── 글의 문법(접속사): 독해 지문에서 문장 첫 접속사 ──
     GROUPS = {'역접': ['でも', 'しかし', 'けれども', 'だが', 'ところが'], '결과': ['それで', 'だから', 'ですから', 'そこで'],
@@ -346,6 +349,7 @@ def main():
                         if len(opts) == 4: break
                     if len(opts) < 4: continue
                     cloze.append(dict(id=d['id'], lv=d['lv'], title=d['title'], text=txt, at=s0, a=wd, o=opts, why=WHY[gname], ko=d['ko']))
+    json.dump(say, open(os.path.join(HERE, 'n4_say.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     out = dict(K=items, C=cloze)
     js = 'window.N4D=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
     open(os.path.join(ROOT, 'data', 'n4drill.js'), 'w', encoding='utf-8').write(js)
