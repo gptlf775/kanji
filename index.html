@@ -737,6 +737,7 @@ function renderHome() {
       <button id="goDraw"><span>✍️</span>한자찾기 <small class="muted" style="display:block;font-weight:normal">손글씨·뜻·발음으로</small></button>
       <button id="goBunpo"><span>📗</span>문법장 <small class="muted" style="display:block;font-weight:normal">N5·N4 문형 240개</small></button>
       <button id="goDokkai"><span>📖</span>독해연습 <small class="muted" style="display:block;font-weight:normal">N5·N4 지문 읽고 풀기</small></button>
+      <button id="goN4"><span>📝</span>N4 모의고사 <small class="muted" style="display:block;font-weight:normal">기출 어휘·문형 115문항</small></button>
       <button id="goVocab"><span>📒</span>단어장 <small class="muted" style="display:block;font-weight:normal">N5·N4 많이 쓰는 순</small></button>
       <button id="goGram"><span>🔀</span>활용어 <small class="muted" style="display:block;font-weight:normal">활용 · 조사 · 경어</small></button>
       <button id="goKprac"><span>✏️</span>한자 연습</button>
@@ -758,6 +759,7 @@ function renderHome() {
   on('goGram', () => renderGram());
   on('goBunpo', () => renderBunpo());
   on('goDokkai', () => renderDokkai());
+  on('goN4', () => { location.href = 'n4.html'; });   // N4 모의고사: 따로 된 한 장짜리 페이지 (n4.html, 오프라인 저장됨)
   on('goKprac', () => renderKprac());
   on('goVocab', () => renderVocab());
   on('goListen', () => renderListen());
