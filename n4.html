@@ -3,70 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>N4 실전 모의고사</title>
+<title>N4 항목별 연습</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: 시험 전날·이동 중에 한 손으로 푸는 연습장
-   IDEA JLPT 문제지와 마크 답안지 — 문항마다 ①②③④ 동그라미를 칠함
-   PICTURE 맨 위 답안지: 영역별 동그라미 줄이 맞음(초록)·틀림(빨강)으로 채워짐, 누르면 그 문항으로
+/* VOICE everyday: 시험 전날·이동 중에 한 손으로 끝없이 푸는 문제집
+   IDEA JLPT 문제지 한 문항씩 — 답을 칠하면 해설, 「확인」으로 다음 장
+   PICTURE 목록: 영역별 카드에 오늘 푼 수·정답률 막대 / 풀이: 큰 문제 카드와 ①②③④ 마크
    COLOUR 흰 종이, 먹색 글씨, 시험지 남색 #1c3a8f, 정답 초록 #138a55, 오답·★ 빨강 #d93a2b
    TYPE Zen Kaku Gothic New(일본어) + IBM Plex Sans KR(한국어)
-   LAYOUT 한 단, 위에 답안지 띠, 아래 영역 탭(고정), 문항 카드 세로로 */
+   LAYOUT 한 단, 위에 남색 머리띠, 아래 고정된 「확인」 단추 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#16171c,#eceef4);--sub:light-dark(#5d6170,#a3a8b8);--line:light-dark(#dfe2ea,#2a2e3b);--soft:light-dark(#f3f5fa,#171a23);--blue:light-dark(#1c3a8f,#8fa8ff);--blue2:light-dark(#e7ecfb,#1b2442);--ok:light-dark(#138a55,#4cd393);--oks:light-dark(#e3f5ec,#123526);--ng:light-dark(#d93a2b,#ff7a6b);--ngs:light-dark(#fdecea,#3a1916);--tip:light-dark(#fff6dc,#2c2614)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
 .jp{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
-header{background:var(--blue);color:#fff;padding:22px 0 18px}
-header .wrap{display:grid;gap:12px}
-.home{color:#fff;font-size:15px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;justify-self:start}
-h1{margin:0;font-size:clamp(30px,7vw,42px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
-.lead{margin:0;font-size:15px;opacity:.92}
-.sheet{background:#fff;color:#16171c;border-radius:14px;padding:12px 12px 8px;display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;gap:8px;align-items:center}
-.srow b{font-size:14px}
-.dots{display:flex;flex-wrap:wrap;gap:3px}
-.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid #b8bfd0;background:#fff;padding:0;cursor:pointer}
-.dot.o{background:#138a55;border-color:#138a55}.dot.x{background:#d93a2b;border-color:#d93a2b}
-.sc{font-size:13px;color:#5d6170;white-space:nowrap;font-variant-numeric:tabular-nums}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
-nav button{flex:none;border:0;border-radius:99px;padding:9px 12px;font:600 15px/1 inherit;background:var(--soft);color:var(--ink);cursor:pointer;min-height:40px}
-nav button.on{background:var(--blue);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
-.bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.2}
-.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 13px;font:600 14px/1 inherit;cursor:pointer;min-height:40px}
-.chip.on{border-color:var(--blue);color:var(--blue);background:var(--blue2)}
-.chip.warn{border-color:var(--ng);color:var(--ng)}
-.howto{color:var(--sub);font-size:14px;margin:4px 0 10px}
-.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:10px 0;background:var(--bg)}
-.card.done.o{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.card.done.x{border-color:color-mix(in srgb,var(--ng) 45%,var(--line))}
-.qn{font-size:13px;color:var(--sub);font-weight:600}
-.q{font-size:19px;line-height:1.85;margin:2px 0 8px}
+header{background:var(--blue);color:#fff;padding:12px 0 14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+header a,header button.back{color:#fff;font:600 15px/1 inherit;text-decoration:none;background:none;border:0;padding:0;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.1;letter-spacing:-.02em;flex-basis:100%}
+.stat{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.95}
+.menu{display:grid;gap:10px;margin:16px 0}
+.cat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:14px;cursor:pointer;font:inherit}
+.cat .ic{font-size:26px;grid-row:span 2}
+.cat b{font-size:18px}.cat small{color:var(--sub);font-size:14px;grid-column:2}
+.cat .rt{grid-row:span 2;text-align:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.cat .rt strong{display:block;font-size:18px;color:var(--ink)}
+.meter{grid-column:1/-1;height:5px;border-radius:9px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.lead{color:var(--sub);font-size:14px;margin:14px 0 0}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 14px 14px;margin:14px 0 90px;background:var(--bg)}
+.kind{font-size:13px;color:var(--sub);font-weight:600;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--blue2);color:var(--blue);font-weight:700}
+.tag.gs{background:var(--ngs);color:var(--ng)}
+.q{font-size:20px;line-height:2;margin:6px 0 10px}
 .q u{text-decoration:none;border-bottom:2.5px solid var(--ink);padding:0 1px}
+.q.big{font-size:34px;text-align:center;margin:18px 0}
 .bl{display:inline-block;min-width:2.6em;border-bottom:2px solid var(--ink);text-align:center;margin:0 3px;line-height:1.3}
 .bl.st{color:var(--ng);font-weight:700}
-.pcs{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:17px}
+.box{display:inline-block;min-width:2.2em;border:1.5px solid var(--sub);color:var(--sub);border-radius:4px;text-align:center;font:700 14px/1.5 "IBM Plex Sans KR",sans-serif;margin:0 3px}
+.box.on{border-color:var(--ng);color:var(--ng);background:var(--ngs)}
+.pass{white-space:pre-line;font-size:17px;line-height:2;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 12px}
+.pass h3{margin:0;font-size:15px;font-family:"IBM Plex Sans KR",sans-serif}
+.pcs{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:18px}
 .pcs span b{color:var(--blue);margin-right:4px;font-family:"IBM Plex Sans KR",sans-serif}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .opts.one{grid-template-columns:minmax(0,1fr)}
-.opt{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:17px;min-height:48px;cursor:pointer}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:18px;min-height:52px;cursor:pointer}
 .opt i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sub);display:grid;place-items:center;font:600 13px/1 "IBM Plex Sans KR",sans-serif;font-style:normal;color:var(--sub)}
-.opt:focus-visible,.chip:focus-visible,nav button:focus-visible,.dot:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .opt.r{border-color:var(--ok);background:var(--oks)}.opt.r i{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.w{border-color:var(--ng);background:var(--ngs)}.opt.w i{background:var(--ng);border-color:var(--ng);color:#fff}
-.exp{margin-top:10px;background:var(--tip);border-radius:10px;padding:9px 12px;font-size:15px;line-height:1.65}
-.exp .res{font-weight:700;margin-right:6px}.exp .res.o{color:var(--ok)}.exp .res.x{color:var(--ng)}
-.pass{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft);margin:12px 0}
-.pass h3{margin:0 0 6px;font-size:17px}
-.pass p{margin:0 0 8px;font-size:18px;line-height:2}
-.box{display:inline-block;min-width:2.2em;border:1.5px solid var(--ng);color:var(--ng);border-radius:4px;text-align:center;font:700 14px/1.5 "IBM Plex Sans KR",sans-serif;margin:0 3px}
-details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-weight:600}
-.empty{color:var(--sub);padding:18px 0}
-.rev h3{font-size:18px;margin:22px 0 8px}
+.opt:focus-visible,.cat:focus-visible,.go:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.exp{margin-top:12px;background:var(--tip);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.7}
+.exp .res{font-weight:700;font-size:17px;display:block;margin-bottom:2px}.exp .res.o{color:var(--ok)}.exp .res.x{color:var(--ng)}
+.exp ul{margin:6px 0 0;padding-left:18px}.exp li{margin:2px 0}
+.exp .full{font-size:17px;margin:4px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
+.dock[hidden]{display:none}
+.go{width:min(728px,100%);min-height:54px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:700 18px/1 inherit;cursor:pointer}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 13px;font:600 14px/1 inherit;cursor:pointer;min-height:40px}
+.chip.on{border-color:var(--blue);color:var(--blue);background:var(--blue2)}
+.rev h2{font-size:22px;margin:18px 0 6px}.rev h3{font-size:18px;margin:22px 0 8px}
 .vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .vw{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg);text-align:left;color:var(--ink);cursor:pointer;display:grid;gap:1px;font:inherit}
 .vw .w{font-size:20px;font-weight:500}.vw .y{font-size:15px;color:var(--blue);font-weight:600}.vw .m{font-size:13px;color:var(--sub)}
@@ -77,79 +74,26 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--sub);font-weight:600}
 td.jp{font-size:16px;white-space:nowrap}
+ruby rt{font-size:.5em;color:var(--sub);font-weight:400}
 .note{font-size:13px;color:var(--sub);margin:22px 0 40px}
-@media(max-width:600px){.q{font-size:18px}.opt{font-size:16px}.srow{grid-template-columns:4.6em minmax(0,1fr) auto}table{font-size:14px}}
+.loading{padding:30px 0;color:var(--sub)}
+@media(max-width:600px){.q{font-size:19px}.opt{font-size:17px}table{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.exp{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="home" href="./">◀ 한자 앱으로</a>
-  <h1>N4 실전 모의고사</h1>
-  <p class="lead">기출 한자어·N4 문형으로 새로 만든 연습 문제입니다. 고르면 바로 채점과 해설이 나오고, 푼 기록은 이 기기에 남습니다.</p>
-  <div class="sheet" id="sheet" aria-label="답안지"></div>
-</div></header>
-<nav><div class="wrap" id="tabs"></div></nav>
-<main class="wrap" id="main"></main>
+<header><div class="wrap" id="head"><a href="./">◀ 한자 앱으로</a><h1>N4 항목별 연습</h1></div></header>
+<main class="wrap" id="main"><p class="loading">문제를 불러오는 중…</p></main>
+<div class="dock" id="dock" hidden><button class="go" id="go">확인 ▶ 다음 문제</button></div>
 <script>
 {
-/* ── 문제 자료 ─────────────────────────────────────────────
-   K 한자읽기: [문장({낱말}), [정답, 오답3], 해설]
-   G 문법:     [문장(（　）), [정답, 오답3], 해설]
-   S 문장 만들기: [앞, [바른 순서 4조각], 뒤, ★ 위치(0~3), 해설]
-   보기 순서는 문항마다 고정된 방식으로 섞어서 보여 줌 (정답이 늘 1번이 되지 않게) */
-const K = [
-["この店は夜10時まで{営業}しています。",["えいぎょう","えいぎょ","えいきょう","えぎょう"],"営業 영업. 営(えい)·業(ぎょう) 모두 장음. 3회 모두 출제된 단골."],
-["エレベーターのボタンを{押して}ください。",["おして","ひいて","さして","かえして"],"押す 누르다·밀다. 반대말 引く(ひく) 당기다도 기출."],
-["{親指}にけがをしました。",["おやゆび","おやゆひ","しんゆび","おやし"],"親指 엄지. 親(おや)+指(ゆび) 훈독끼리, 탁음 び."],
-["パーティーの{会場}はどこですか。",["かいじょう","かいば","かいじょ","あいじょう"],"会場 회장·행사장. 場(じょう) 장음 주의."],
-["教室にいる人の数を{数えて}ください。",["かぞえて","かずえて","かそえて","かんがえて"],"数える 세다. かず(수)가 아니라 かぞえる, 탁음 ぞ."],
-["この箱は小さくて{軽い}です。",["かるい","おもい","かろい","ひくい"],"軽い 가볍다 ↔ 重い(おもい) 무겁다. 둘 다 기출."],
-["旅行に行く日がやっと{決まりました}。",["きまりました","しまりました","とまりました","はじまりました"],"決まる 정해지다(자동사). 決める(きめる) 정하다(타동사)."],
-["駅の前で大きな{工事}をしています。",["こうじ","こうし","くじ","こじ"],"工事 공사. 工(こう) 장음 + 事(じ) 탁음."],
-["{今度}の休みに海へ行きたいです。",["こんど","いまど","こんたび","きんど"],"今度 이번·다음. 3회 모두 출제."],
-["映画の{最後}は少しかなしかったです。",["さいご","さいこう","さいしょ","さいこ"],"最後 최후·마지막. さいこう(最高)와 헷갈리지 않게."],
-["東京へは朝8時に{出発}します。",["しゅっぱつ","しゅうはつ","しゅっはつ","でぱつ"],"出発 출발. 촉음 っ + 반탁음 ぱ. 3회 모두 출제."],
-["この工場では車を{生産}しています。",["せいさん","しょうさん","せいざん","うさん"],"生産 생산. 生은 せい, 産은 さん(탁음 아님)."],
-["あしたは{都合}が悪いので、行けません。",["つごう","とごう","とあい","つあい"],"都合 사정·형편. 都를 と가 아니라 つ로 읽는 특수 읽기. 3회 모두 출제."],
-["きょうはわたしにとって{特別}な日です。",["とくべつ","とくへつ","とうべつ","どくべつ"],"特別 특별. 別(べつ) 탁음. 3회 모두 출제."],
-["電車は3時に駅に{着きました}。",["つきました","おきました","ききました","すきました"],"着く 도착하다. 着る(きる) 입다와 한자가 같음."],
-["きょうは風がとても{強い}です。",["つよい","よわい","こわい","つらい"],"強い 강하다 ↔ 弱い(よわい) 약하다. 둘 다 기출."],
-["家の前に車が{二台}とまっています。",["にだい","にたい","ふただい","にまい"],"二台 두 대. 台(だい) 탁음. 枚(まい)는 종이 등을 세는 말."],
-["母は先週から{入院}しています。",["にゅういん","にゅうい","いりいん","にゅいん"],"入院 입원. 入(にゅう) 장음 주의."],
-["この荷物を2階へ{運んで}ください。",["はこんで","はなんで","はさんで","よんで"],"運ぶ 나르다·옮기다. 運転(うんてん)의 運."],
-["夜の空で星が{光って}います。",["ひかって","ひろって","はしって","ひかえて"],"光る 빛나다. 3회 모두 출제. 명사 光(ひかり)도 기출."],
-["このドアは{引かないで}、押してください。",["ひかないで","おかないで","ふかないで","しかないで"],"引く 당기다 ↔ 押す 밀다."],
-["天気{予報}によると、あしたは雨です。",["よほう","よほ","ようほう","よぼう"],"予報 예보. 予(よ)는 단음, 報(ほう)는 장음."],
-["駅の近くの図書館を{利用}しています。",["りよう","りょう","りいょう","りよ"],"利用 이용. り+よう 두 글자 — 요음 りょう(料·量)와 혼동 주의."],
-["毎日{予習}をしてから学校へ行きます。",["よしゅう","よしゅ","ようしゅう","よじゅう"],"予習 예습. 習(しゅう) 장음. 習う(ならう) 배우다도 기출."],
-["大学で日本の{地理}を勉強しています。",["ちり","じり","ちし","とり"],"地理 지리. 地를 じ가 아니라 ち로. 3회 모두 출제."],
-["時間が{足りなくて}、最後の問題ができませんでした。",["たりなくて","あしりなくて","とりなくて","かりなくて"],"足りる 충분하다, 足りない 모자라다. 足(あし)과 읽기가 다름."],
-["父は毎朝{自転車}で会社へ行きます。",["じてんしゃ","じでんしゃ","じてんしや","しでんしゃ"],"自転車 자전거. 転(てん) 탁음 아님, 車(しゃ)는 작은 ゃ."],
-["ここに名前と{住所}を書いてください。",["じゅうしょ","じゅしょ","じゅうしょう","すみしょ"],"住所 주소. 住(じゅう) 장음, 所(しょ) 단음."],
-["このスーパーは{食料品}が安いです。",["しょくりょうひん","しょくりょひん","しょくりょうしな","しょうりょうひん"],"食料品 식료품. 料(りょう) 장음, 品(ひん)."],
-["その店の{店員}はとても親切でした。",["てんいん","てんにん","みせいん","てんい"],"店員 점원. 店(てん)+員(いん)."],
-["この道は車がたくさん{通ります}。",["とおります","とうります","かよいます","とまります"],"通る 지나가다. 장음을 お로 쓰는 말(とおる·とおい·おおきい). 通う(かよう)는 다니다."],
-["この町は駅から遠くて{不便}です。",["ふべん","ふびん","ぶべん","ふへん"],"不便 불편. 便(べん) 탁음. 便利(べんり)의 반대."],
-["夜は{眠くて}勉強ができません。",["ねむくて","ねぶくて","みんくて","ねもくて"],"眠い 졸리다, 眠る(ねむる) 자다."],
-["ちょっと{用事}があるので、先に帰ります。",["ようじ","ようし","ようごと","ゆうじ"],"用事 볼일. 事(じ) 탁음."],
-["{夕方}から雨がふるそうです。",["ゆうがた","ゆうほう","ゆうかた","ようがた"],"夕方 저녁. 方(かた)이 연탁으로 がた."],
-["大きい船が{港}に着きました。",["みなと","みさき","しま","はま"],"港 항구. 훈독 みなと. 空港(くうこう)의 港."],
-["この計画について、あなたの{意見}を聞かせてください。",["いけん","いげん","いみ","いけい"],"意見 의견. 見(けん) 탁음 아님."],
-["{急に}雨がふってきました。",["きゅうに","きゅに","いそぎに","きょうに"],"急に 갑자기. 急ぐ(いそぐ)와 읽기가 다름."],
-["来週の旅行の{計画}を立てましょう。",["けいかく","けいが","けかく","けいがく"],"計画 계획. 画(かく) — 탁음 がく 아님."],
-["この{品物}は日本で作られました。",["しなもの","ひんもつ","しなぶつ","ひんもの"],"品物 물건. 훈독끼리 しな+もの."],
-["姉は大学で{研究}の仕事をしています。",["けんきゅう","けんきゅ","けんく","げんきゅう"],"研究 연구. 究(きゅう) 장음."],
-["{台所}で母が料理を作っています。",["だいどころ","たいどころ","だいところ","だいしょ"],"台所 부엌. 台(だい)+所(ところ→どころ 연탁)."],
-["この{建物}は100年前に建てられました。",["たてもの","けんぶつ","たてぶつ","たちもの"],"建物 건물. 建てる(たてる)의 たて+もの."],
-["雨のため、試合は{中止}になりました。",["ちゅうし","ちゅうじ","なかとめ","ちゅし"],"中止 중지. 中(ちゅう) 장음, 止(し) 청음."],
-["大阪まで{特急}で2時間です。",["とっきゅう","とくきゅう","とっきゅ","どっきゅう"],"特急 특급. とく+きゅう → 촉음 とっきゅう."],
-["毎朝、{近所}を散歩します。",["きんじょ","きんしょ","ちかじょ","きんじょう"],"近所 근처. 所가 じょ로 탁음, 단음."],
-["分からないことを先生に{質問}しました。",["しつもん","しちもん","しつもう","ちつもん"],"質問 질문. 質(しつ)+問(もん)."],
-["あなたの日本語の{発音}はきれいですね。",["はつおん","はつね","はっおん","ほつおん"],"発音 발음. 発(はつ). 出発(しゅっぱつ)에서는 ぱつ로 바뀜."],
-["赤い{糸}でボタンをつけました。",["いと","いど","し","ひも"],"糸 실. 2회 출제."],
-["黒板の字をノートに{写して}ください。",["うつして","かいて","うつって","しゃして"],"写す 베끼다·찍다. 写真(しゃしん)의 写."]
-];
+/* ── 손으로 쓴 문제 ─────────────────────────────────────────
+   G 문법(괄호): [문장(（　）), [정답, 오답3], 해설]
+   S 문장 만들기: [앞, [바른 순서 4조각], 뒤, ★을 둘 수 있는 칸(null = 아무 칸), 해석·해설]
+     — 순서가 하나로만 정해지는지 따져서 씀. 두 조각이 서로 바뀌어도 되는 문항은 ★ 칸을 그 뒤로만
+   P 글의 문법: 짧은 글 + 빈칸 4개
+   V 기출 한자어 (직전 정리)
+   한자읽기·접속사 빈칸은 data/n4drill.js (src/build_n4drill.py 가 앱 자료로 만듦) */
 const G = [
 ["かぜをひきました。（　）、学校を休みました。",["それで","しかし","それとも","たとえば"],"앞이 이유, 뒤가 결과 → それで(그래서)."],
 ["きのうは学校を休みました。（　）、熱があったからです。",["なぜなら","だから","それに","すると"],"なぜなら(왜냐하면)는 끝이 「〜からです」와 짝."],
@@ -190,26 +134,62 @@ const G = [
 ["先生のお宅で、おいしいお茶を（　）。",["いただきました","さしあげました","めしあがりました","いらっしゃいました"],"내가 먹고 마심 → 겸양 いただく. めしあがる는 상대가 먹을 때(존경)."]
 ];
 const S = [
-["私は まだ",["日本語を","話すのが","上手","じゃ"],"ありません。",2,"私はまだ日本語を話すのが上手じゃありません。(저는 아직 일본어를 잘 못합니다.) 「上手じゃありません」을 먼저 붙이면 순서가 정해짐."],
-["レポートは",["あした","の","朝","までに"],"出して ください。",2,"レポートはあしたの朝までに出してください。(리포트는 내일 아침까지 내 주세요.) 〜までに = 기한."],
-["駅に",["着いたら","電話","を","して"],"ください。",2,"駅に着いたら電話をしてください。(역에 도착하면 전화해 주세요.) 「ください」 앞은 て형."],
-["雨が",["ふっても","試合は","ある","ので"],"行きます。",2,"雨がふっても試合はあるので行きます。(비가 와도 시합은 있으니 갑니다.)"],
-["母に",["私が","書いた","日記を","読まれて"],"しまいました。",2,"母に私が書いた日記を読まれてしまいました。(엄마가 내가 쓴 일기를 읽어 버렸습니다.) 피해 수동."],
-["日本の 大学に",["入る","ために","日本語を","勉強して"],"います。",2,"日本の大学に入るために日本語を勉強しています。(일본 대학에 들어가기 위해 일본어를 공부하고 있습니다.)"],
-["これは",["父が","京都で","とった","写真"],"です。",2,"これは父が京都でとった写真です。(이것은 아버지가 교토에서 찍은 사진입니다.) 父が와 京都で는 순서가 바뀌어도 ★은 とった."],
-["先生に",["わからない","ところを","聞いて","みて"],"よかったです。",2,"先生にわからないところを聞いてみてよかったです。(선생님께 모르는 것을 물어보길 잘했습니다.)"],
-["この 部屋の",["中で","たばこを","すって","は"],"いけません。",2,"この部屋の中でたばこをすってはいけません。(이 방 안에서 담배를 피우면 안 됩니다.) 〜てはいけない."],
-["弟は",["勉強","しないで","ゲームばかり","して"],"います。",2,"弟は勉強しないでゲームばかりしています。(남동생은 공부하지 않고 게임만 하고 있습니다.)"],
-["すみません、",["駅へ","どうやって","行けば","いいか"],"教えて いただけませんか。",2,"すみません、駅へどうやって行けばいいか教えていただけませんか。(실례지만 역에 어떻게 가면 되는지 가르쳐 주시겠어요?) 앞의 두 조각 순서가 바뀌어도 ★은 行けば."],
-["きのう、",["友だちが","貸して","くれた","本を"],"読みました。",2,"きのう、友だちが貸してくれた本を読みました。(어제 친구가 빌려준 책을 읽었습니다.)"],
-["部屋が",["暑い","ので","その","窓を"],"開けて ください。",2,"部屋が暑いのでその窓を開けてください。(방이 더우니까 그 창문을 열어 주세요.)"],
-["私の",["しゅみ","は","日本の","小説を"],"読む ことです。",2,"私のしゅみは日本の小説を読むことです。(제 취미는 일본 소설을 읽는 것입니다.)"],
-["つくえの 上に",["母が","作って","くれた","おべんとうが"],"あります。",2,"つくえの上に母が作ってくれたおべんとうがあります。(책상 위에 엄마가 만들어 준 도시락이 있습니다.)"],
-["パーティーに",["行く","か","どうか","を"],"教えて ください。",2,"パーティーに行くかどうかを教えてください。(파티에 갈지 말지를 알려 주세요.)"],
-["この 漢字の",["読み方が","わかる","人は","だれか"],"いませんか。",2,"この漢字の読み方がわかる人はだれかいませんか。(이 한자 읽는 법을 아는 사람 누구 없나요?)"],
-["テストの",["前の","日だけ","じゃなくて","毎日"],"勉強した ほうが いいですよ。",2,"テストの前の日だけじゃなくて毎日勉強したほうがいいですよ。(시험 전날만이 아니라 매일 공부하는 게 좋아요.)"],
-["田中さんは",["かぜで","あしたは","来られない","と"],"言って いました。",2,"田中さんはかぜであしたは来られないと言っていました。(다나카 씨는 감기로 내일은 못 온다고 했습니다.) 앞 두 조각 순서가 바뀌어도 ★은 来られない."],
-["あの 赤い",["セーターを","着て","いる","人が"],"私の 姉です。",1,"あの赤いセーターを着ている人が私の姉です。(저 빨간 스웨터를 입고 있는 사람이 제 언니입니다.)"]
+["私は まだ",["日本語を","話すのが","上手","じゃ"],"ありません。",null,"저는 아직 일본어를 잘 못합니다. 「上手じゃありません」을 먼저 붙이면 순서가 정해짐."],
+["レポートは",["あした","の","朝","までに"],"出して ください。",null,"리포트는 내일 아침까지 내 주세요. 〜までに = 기한."],
+["駅に",["着いたら","電話","を","して"],"ください。",null,"역에 도착하면 전화해 주세요. 「ください」 앞은 て형."],
+["雨が",["ふっても","試合は","ある","ので"],"行きます。",null,"비가 와도 시합은 있으니 갑니다."],
+["母に",["私が","書いた","日記を","読まれて"],"しまいました。",null,"엄마가 내가 쓴 일기를 읽어 버렸습니다. 피해 수동."],
+["日本の 大学に",["入る","ために","日本語を","勉強して"],"います。",null,"일본 대학에 들어가기 위해 일본어를 공부하고 있습니다."],
+["これは",["父が","京都で","とった","写真"],"です。",[2,3],"이것은 아버지가 교토에서 찍은 사진입니다. 父が와 京都で는 순서가 바뀌어도 됨."],
+["先生に",["わからない","ところを","聞いて","みて"],"よかったです。",null,"선생님께 모르는 것을 물어보길 잘했습니다."],
+["この 部屋の",["中で","たばこを","すって","は"],"いけません。",null,"이 방 안에서 담배를 피우면 안 됩니다. 〜てはいけない."],
+["弟は",["勉強","しないで","ゲームばかり","して"],"います。",null,"남동생은 공부하지 않고 게임만 하고 있습니다."],
+["すみません、",["駅へ","どうやって","行けば","いいか"],"教えて いただけませんか。",[2,3],"역에 어떻게 가면 되는지 가르쳐 주시겠어요? 駅へ와 どうやって는 순서가 바뀌어도 됨."],
+["きのう、",["友だちが","貸して","くれた","本を"],"読みました。",null,"어제 친구가 빌려준 책을 읽었습니다."],
+["部屋が",["暑い","ので","その","窓を"],"開けて ください。",null,"방이 더우니까 그 창문을 열어 주세요."],
+["私の",["しゅみ","は","日本の","小説を"],"読む ことです。",null,"제 취미는 일본 소설을 읽는 것입니다."],
+["つくえの 上に",["母が","作って","くれた","おべんとうが"],"あります。",null,"책상 위에 엄마가 만들어 준 도시락이 있습니다."],
+["パーティーに",["行く","か","どうか","を"],"教えて ください。",null,"파티에 갈지 말지를 알려 주세요."],
+["この 漢字の",["読み方が","わかる","人は","だれか"],"いませんか。",null,"이 한자 읽는 법을 아는 사람 누구 없나요?"],
+["テストの",["前の","日だけ","じゃなくて","毎日"],"勉強した ほうが いいですよ。",null,"시험 전날만이 아니라 매일 공부하는 게 좋아요."],
+["田中さんは",["かぜで","あしたは","来られない","と"],"言って いました。",[2,3],"다나카 씨는 감기로 내일은 못 온다고 했습니다. かぜで와 あしたは는 순서가 바뀌어도 됨."],
+["あの 赤い",["セーターを","着て","いる","人が"],"私の 姉です。",null,"저 빨간 스웨터를 입고 있는 사람이 제 언니입니다."],
+["わたしが",["前から","ほしかった","赤い","かばんを"],"買いました。",null,"제가 전부터 갖고 싶었던 빨간 가방을 샀습니다."],
+["先週、友だちと",["駅の","前に","できた","店へ"],"行きました。",null,"지난주 친구와 역 앞에 생긴 가게에 갔습니다."],
+["この 料理は",["母に","教えて","もらった","とおりに"],"作りました。",null,"이 요리는 엄마에게 배운 대로 만들었습니다. 〜たとおりに = ~한 대로."],
+["雨が",["やんで","から","出かける","ことに"],"しましょう。",null,"비가 그치고 나서 나가기로 합시다."],
+["わたしは",["富士山に","のぼった","こと","が"],"ありません。",null,"저는 후지산에 올라간 적이 없습니다. 〜たことがある."],
+["宿題が",["終わる","まで","テレビを","見ては"],"いけません。",null,"숙제가 끝날 때까지 텔레비전을 보면 안 됩니다."],
+["母が",["冷蔵庫に","入れて","おいた","ケーキを"],"食べて しまいました。",null,"엄마가 냉장고에 넣어 둔 케이크를 먹어 버렸습니다."],
+["にもつが 重そうですね。",["わたしが","お持ち","し","ましょう"],"か。",null,"짐이 무거워 보이네요. 제가 들어 드릴까요? 겸양 「お＋ます형＋する」."],
+["この ボタンを",["押す","と","冷たい","水が"],"出ます。",null,"이 버튼을 누르면 차가운 물이 나옵니다. 〜と = 하면 (늘 그렇게 됨)."],
+["日本に 来て",["から","魚が","食べられる","ように"],"なりました。",null,"일본에 오고 나서 생선을 먹을 수 있게 되었습니다. 가능형＋ようになる."],
+["父は",["朝ごはんを","食べて","から","歩いて"],"会社へ 行きます。",null,"아버지는 아침을 먹고 나서 걸어서 회사에 갑니다."],
+["すみません、この 近くに",["切手を","売って","いる","店は"],"ありませんか。",null,"실례지만 이 근처에 우표를 파는 가게는 없나요?"],
+["山田さんは",["歌を","歌う","のが","とても"],"上手です。",null,"야마다 씨는 노래를 부르는 것을 아주 잘합니다."],
+["友だちに",["借りた","本を","返す","のを"],"忘れて しまいました。",null,"친구에게 빌린 책을 돌려주는 것을 잊어버렸습니다."],
+["暑い 日は",["外に","出ない","ほう","が"],"いいです。",null,"더운 날은 밖에 나가지 않는 편이 좋습니다."],
+["電車の 中で",["大きい","声で","話して","は"],"いけません。",null,"전철 안에서 큰 소리로 이야기하면 안 됩니다."],
+["この 本は",["子ども","でも","読める","ように"],"書かれて います。",null,"이 책은 아이도 읽을 수 있게 쓰여 있습니다."],
+["わたしは 毎晩",["寝る","前に","日記を","書くように"],"して います。",null,"저는 매일 밤 자기 전에 일기를 쓰도록 하고 있습니다. 〜ようにしている = 습관적으로 노력."],
+["先生が",["言った","こと","の","意味が"],"わかりませんでした。",null,"선생님이 한 말의 뜻을 몰랐습니다."],
+["駅まで",["歩いて","行くと","20分","ぐらい"],"かかります。",null,"역까지 걸어가면 20분쯤 걸립니다."],
+["もし",["1か月","休み","が","あったら"],"何を したいですか。",null,"만약 한 달 휴가가 있다면 무엇을 하고 싶습니까?"],
+["父に",["自転車に","乗る","練習を","手伝って"],"もらいました。",null,"아버지가 자전거 타는 연습을 도와주셨습니다. 〜てもらう."],
+["この ケーキは",["思って","いた","より","ずっと"],"おいしかったです。",null,"이 케이크는 생각했던 것보다 훨씬 맛있었습니다."],
+["ここから",["天気が","いい","日には","遠くの"],"山も 見えます。",null,"여기서 날씨가 좋은 날에는 먼 산도 보입니다."],
+["わたしの",["ゆめは","世界中を","旅行","する"],"ことです。",null,"제 꿈은 세계 곳곳을 여행하는 것입니다."],
+["雨が",["ふる","かも","しれない","から"],"、かさを 持って 行きなさい。",null,"비가 올지도 모르니까 우산을 가져가렴. 〜かもしれない."],
+["この 漢字は",["何と","読む","のか","わかりません"],"。",null,"이 한자는 뭐라고 읽는지 모르겠습니다."],
+["となりの 部屋から",["ピアノを","ひいて","いる","音が"],"聞こえて きます。",null,"옆방에서 피아노를 치는 소리가 들려옵니다."],
+["わたしは",["母が","作った","カレーを","食べる"],"のが 好きです。",null,"저는 엄마가 만든 카레를 먹는 것을 좋아합니다."],
+["わたしは",["日本の","大学で","勉強しよう","と"],"思います。",null,"저는 일본 대학에서 공부하려고 생각합니다. 의지형＋と思う."],
+["林さんは",["めがねを","かけて","白い","シャツを"],"着て います。",null,"하야시 씨는 안경을 쓰고 흰 셔츠를 입고 있습니다."],
+["この 薬を",["飲んだ","ら","熱が","下がって"],"元気に なりました。",null,"이 약을 먹었더니 열이 내려서 건강해졌습니다."],
+["試験に",["合格","できる","よう","に"],"毎日 勉強して います。",null,"시험에 합격할 수 있도록 매일 공부하고 있습니다."],
+["わたしが",["部屋の","そうじを","して","いる間に"],"、母が 帰って きました。",null,"내가 방 청소를 하는 동안에 엄마가 돌아왔습니다. 〜ている間に."],
+["兄は",["何も","言わ","ないで","家を"],"出ました。",null,"형은 아무 말도 하지 않고 집을 나갔습니다. 〜ないで = ~하지 않고."],
+["この はしは",["古くて","あぶない","です","から"],"気を つけて ください。",null,"이 다리는 낡아서 위험하니까 조심하세요."]
 ];
 const P = [
 {t:"작문 · 私の しゅみ (リン)",p:["私は　日本に　来てから、料理を　するのが　好きに　なりました。国に　いた　ときは、いつも　母が　作って　{1}、自分では　ほとんど　作りませんでした。","日本に　来て、はじめて　一人で　カレーを　作りました。でも、水を　入れすぎて、スープの　ように　なって　しまいました。{2}、友だちは　「おいしい」と　言って、全部　食べて　くれました。","それから、料理の　本を　見{3}、毎週　新しい　料理を　作って　います。今では、国の　料理を　日本の　友だちに　食べて　もらう　{4}　なりました。"],
@@ -225,7 +205,6 @@ q:[[["招待して　いただき","招待して　さしあげ","招待させ�
 [["ことに　なりました","ように　なりました","ところです","はずでした"],"정해진 일정 → 〜ことになる. 来月이므로 「帰るところです」(지금 막)는 맞지 않음."],
 [["うかがいたい","いらっしゃりたい","お行きに　なりたい","まいられたい"],"내가 선생님께 찾아감 → 겸양 うかがう. いらっしゃる·お〜になる는 존경."]]}
 ];
-/* 기출 한자어 (N4 한자읽기 2000–2025) — 단어|읽기|뜻|출제 시기 수(2021–25·2016–20·2000–15 중 몇 번) */
 const V = `営業|えいぎょう|영업|3
 考える|かんがえる|생각하다|3
 決まる|きまる|결정되다|3
@@ -444,105 +423,188 @@ const V = `営業|えいぎょう|영업|3
 別れる|わかれる|헤어지다|1
 悪い|わるい|나쁘다|1`.split('\n').map(l => l.split('|'));
 
-/* ── 화면 ── */
+/* ── 공통 ── */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const perm = seed => { let s = seed * 9301 + 49297; const a = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const NUM = ['①', '②', '③', '④'];
-const mkQ = (id, n, prompt, opts, exp, one) => { const o = perm(n + id.charCodeAt(0) * 7); return { id: id + n, prompt, opts: o.map(i => opts[i]), ans: o.indexOf(0), exp, one }; };
-const SEC = [
-  { id: 'k', name: '한자읽기', how: '밑줄 친 말의 읽기로 가장 알맞은 것을 고르세요.', qs: K.map((q, n) => mkQ('k', n, `<span class="jp">${esc(q[0]).replace(/\{(.+?)\}/, '<u>$1</u>')}</span>`, q[1], q[2])) },
-  { id: 'g', name: '문법', how: '（　）에 들어갈 가장 알맞은 것을 고르세요. 앞 8문항은 접속사입니다.', qs: G.map((q, n) => mkQ('g', n, `<span class="jp">${esc(q[0]).replace('（　）', '<span class="bl">（　）</span>')}</span>`, q[1], q[2], true)) },
-  { id: 's', name: '★ 문장 만들기', how: '네 조각을 모두 한 번씩 넣어 문장을 완성하고, ★ 칸에 들어갈 조각을 고르세요.', qs: S.map((q, n) => {
-      const [pre, pcs, post, star, exp] = q, o = perm(n + 300), shown = o.map(i => pcs[i]);
-      const blanks = [0, 1, 2, 3].map(i => `<span class="bl${i === star ? ' st' : ''}">${i === star ? '★' : '　'}</span>`).join('');
-      return { id: 's' + n, prompt: `<span class="jp">${esc(pre)} ${blanks} ${esc(post)}</span>`, opts: shown, ans: shown.indexOf(pcs[star]), exp, one: false, nums: true };
-    }) },
-  { id: 'p', name: '글의 문법', how: '글을 읽고 빈칸에 들어갈 가장 알맞은 것을 고르세요.', qs: P.flatMap((ps, pi) => ps.q.map((q, k) => Object.assign(mkQ('p', pi * 4 + k, `<span class="jp">빈칸 <span class="box">${k + 1}</span></span>`, q[0], q[1], true), { pass: pi, blank: k }))) },
-  { id: 'r', name: '직전 정리' }
-];
-const ALL = SEC.filter(s => s.qs).flatMap(s => s.qs.map(q => [q.id, s.id]));
-const store = { get() { try { return JSON.parse(localStorage.getItem('n4mock-v1') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('n4mock-v1', JSON.stringify(v)); } catch (e) {} } };
-const st = Object.assign({ a: {}, tab: 'k', wrong: false, hide: true }, store.get());
+const R = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');   // 후리가나 '{漢字|かんじ}'
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOne = a => a[Math.random() * a.length | 0];
+const $ = q => document.querySelector(q);
+const store = { get() { try { return JSON.parse(localStorage.getItem('n4drill-v1') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('n4drill-v1', JSON.stringify(v)); } catch (e) {} } };
+const st = Object.assign({ w: {}, stat: {}, rec: {}, due: {}, n: {}, hide: true, dk: null }, store.get());
 const save = () => store.set(st);
-const qById = id => { for (const s of SEC) if (s.qs) { const q = s.qs.find(x => x.id === id); if (q) return q; } };
-const isOk = q => st.a[q.id] === q.ans;
+const TYPE = { r: '같은 한자의 다른 읽기', l: '장음(う·い·お) 넣기·빼기 함정', d: '탁음·청음 함정', s: '촉음(っ) 함정', y: '요음(ゃゅょ) 함정', w: '다른 낱말의 읽기' };
+const blank = '<span class="bl">（　　）</span>';
 
-function sheet() {
-  $('#sheet').innerHTML = SEC.filter(s => s.qs).map(s => {
-    const done = s.qs.filter(q => q.id in st.a), ok = done.filter(isOk).length;
-    return `<div class="srow"><b>${s.name}</b><div class="dots">${s.qs.map((q, i) => `<button class="dot ${q.id in st.a ? (isOk(q) ? 'o' : 'x') : ''}" data-go="${q.id}" aria-label="${s.name} ${i + 1}번"></button>`).join('')}</div><span class="sc">${ok}/${s.qs.length}</span></div>`;
-  }).join('');
+/* 문제 고르기: 최근에 나온 것은 빼고, 틀린 적 있는 것은 더 자주, 틀린 문제는 4~7문제 뒤에 다시 */
+let fromDue = false;   // 이번 문제가 '틀려서 다시 나온' 문제인지 (또 틀려도 곧바로 또 넣지 않음 — 같은 문제만 맴돌지 않게)
+function pickW(cat, list, wf) {
+  const rec = st.rec[cat] || [], due = (st.due[cat] || []).filter(d => d.at <= (st.n[cat] || 0));
+  fromDue = false;
+  if (due.length) { const d = due[0]; st.due[cat] = st.due[cat].filter(x => x !== d); const it = list.find(x => x.id === d.id); if (it) { fromDue = true; return it; } }
+  let tot = 0;
+  const ws = list.map(x => { let w = (wf ? wf(x) : 1) * (1 + 2 * Math.min(3, st.w[x.id] || 0)); if (rec.includes(x.id)) w = 0; tot += w; return w; });
+  if (!tot) { st.rec[cat] = []; return pickOne(list); }
+  let r = Math.random() * tot;
+  for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
 }
-function tabs() {
-  const SH = { k: '한자읽기', g: '문법', s: '★문장', p: '글 문법', r: '정리' };
-  $('#tabs').innerHTML = SEC.map(s => `<button data-tab="${s.id}" class="${st.tab === s.id ? 'on' : ''}">${SH[s.id]}</button>`).join('');
+function seen(cat, id, size) { const r = st.rec[cat] = (st.rec[cat] || []).filter(x => x !== id); r.push(id); while (r.length > size) r.shift(); st.n[cat] = (st.n[cat] || 0) + 1; }
+
+/* ── 영역별 문제 만들기 (q = {id, kind, prompt, pre(문제 위 글), pcs(조각), opts:[[html, 정답?, 오답 설명]], exp, one}) ── */
+let KL = [], GQ = [], SQ = [], CQ = [], DK = [];
+function build() {
+  KL = (window.N4D ? N4D.K : []).map(x => Object.assign({ id: 'k:' + x.w + '|' + x.y }, x));
+  const B = window.BUNPO ? BUNPO.items.filter(p => p.qz) : [];
+  GQ = B.map(p => ({ id: 'b:' + p.id, p })).concat(G.map((g, i) => ({ id: 'g:' + i, g })));
+  SQ = S.map((s, i) => ({ id: 's:' + i, s }));
+  CQ = (window.N4D ? N4D.C : []).map((c, i) => ({ id: 'c:' + c.id + ':' + c.at, c })).concat(P.flatMap((ps, pi) => ps.q.map((q, k) => ({ id: 'p:' + pi + ':' + k, pi, k }))));
+  DK = window.DOKKAI ? DOKKAI.items : [];
 }
-function card(q, i) {
-  const a = q.id in st.a ? st.a[q.id] : null, done = a !== null;
-  const opts = q.opts.map((o, k) => `<button class="opt jp ${done && k === q.ans ? 'r' : ''} ${done && k === a && k !== q.ans ? 'w' : ''}" data-q="${q.id}" data-k="${k}"><i>${k + 1}</i><span>${esc(o)}</span></button>`).join('');
-  const pcs = q.nums ? `<div class="pcs jp">${q.opts.map((o, k) => `<span><b>${k + 1}</b>${esc(o)}</span>`).join('')}</div>` : '';
-  return `<div class="card ${done ? 'done ' + (a === q.ans ? 'o' : 'x') : ''}" id="c-${q.id}"><div class="qn">${i + 1}번</div><div class="q">${q.prompt}</div>${pcs}
-    <div class="opts ${q.one ? 'one' : ''}">${opts}</div>
-    ${done ? `<div class="exp"><span class="res ${a === q.ans ? 'o' : 'x'}">${a === q.ans ? '정답' : '오답 · 정답 ' + NUM[q.ans]}</span>${esc(q.exp)}</div>` : ''}</div>`;
+const CAT = {
+  k: { name: '한자읽기', ic: '漢', sub: () => `${KL.length.toLocaleString()}낱말 · 기출 ${KL.filter(x => x.n).length}개 · 문장 속 활용형까지`, next() {
+    const it = pickW('k', KL, x => x.n ? 3 + x.n : 1); seen('k', it.id, 60);
+    const s = it.s.length && Math.random() < 0.85 ? pickOne(it.s) : null;
+    const right = s ? s[3] : it.y, pool = (s && s[4]) || it.d;
+    const p = shuf(pool.filter(d => d[0] !== right)), pick = [], types = new Set();
+    for (const d of p) if (pick.length < 3 && !types.has(d[1]) && !pick.some(x => x[0] === d[0])) { pick.push(d); types.add(d[1]); }
+    for (const d of p) if (pick.length < 3 && !pick.some(x => x[0] === d[0])) pick.push(d);
+    const opts = shuf([[esc(right), true]].concat(pick.map(d => [esc(d[0]), false, d[1] === 'w' && d[2] ? `${d[2]}의 읽기` : TYPE[d[1]]])));
+    const seg = it.g.filter(g => g[1]).map(g => `${esc(g[0])}=${esc(g[1])}`).join(' · ');
+    return { id: it.id, kind: `<span class="tag">한자읽기</span>${it.n ? `<span class="tag gs">기출 ${it.n}회</span>` : ''}`, ask: '밑줄 친 말은 어떻게 읽습니까?',
+      prompt: s ? `<div class="q jp">${R(esc(s[0]))}<u>${esc(s[1])}</u>${R(esc(s[2]))}</div>` : `<div class="q big jp"><u>${esc(it.w)}</u></div>`, opts,
+      exp: `<div class="full jp"><b>${esc(s ? s[1] : it.w)}</b> = ${esc(right)}</div><b class="jp">${esc(it.w)}</b>(${esc(it.y)}) ${esc(it.m)}${seg ? ` · <span class="jp">${seg}</span>` : ''}` };
+  } },
+  g: { name: '문법', ic: '文', sub: () => `${GQ.length}문항 · 문법장 빈칸 + 접속사·형태`, next() {
+    const it = pickW('g', GQ); seen('g', it.id, Math.min(80, GQ.length >> 1));
+    if (it.p) {
+      const p = it.p, [s, a, ch, y, ko, why, F] = p.qz, fs = F ? F[0] : s, fa = F ? F[1] : a, fch = F ? F[2] : ch;
+      return { id: it.id, kind: `<span class="tag">N${p.lv} 문법</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
+        prompt: `<div class="q jp">${R(esc(fs)).replace('（　　）', blank)}</div>`,
+        opts: shuf([[R(esc(fa)), true]].concat(fch.map(c => [R(esc(c)), false]))),
+        exp: `${esc(why)}<div class="full jp">${R(esc(fs.replace('（　　）', fa)))}</div><span class="jp">${esc(y)}</span><br>${esc(ko)}<br>문형: <b class="jp">${esc(p.p)}</b>` };
+    }
+    const g = it.g;
+    return { id: it.id, kind: `<span class="tag">${+it.id.slice(2) < 8 ? '접속사' : 'N4 문법'}</span>`, ask: '（　　）에 들어갈 가장 알맞은 것은?', one: true,
+      prompt: `<div class="q jp">${esc(g[0]).replace('（　）', blank)}</div>`,
+      opts: shuf([[esc(g[1][0]), true]].concat(g[1].slice(1).map(c => [esc(c), false]))),
+      exp: `${esc(g[2])}<div class="full jp">${esc(g[0].replace('（　）', g[1][0]))}</div>` };
+  } },
+  s: { name: '★ 문장 만들기', ic: '★', sub: () => `${SQ.length}문항 · 조각 순서와 ★ 칸이 매번 바뀜`, next() {
+    const it = pickW('s', SQ); seen('s', it.id, Math.min(30, SQ.length >> 1));
+    const [pre, pcs, post, allow, note] = it.s, star = pickOne(allow || [0, 1, 2, 3]);
+    const shown = shuf(pcs.slice()), ans = shown.indexOf(pcs[star]);
+    const blanks = [0, 1, 2, 3].map(i => `<span class="bl${i === star ? ' st' : ''}">${i === star ? '★' : '　'}</span>`).join('');
+    const order = pcs.map(p => shown.indexOf(p) + 1).join(' → ');
+    return { id: it.id, kind: '<span class="tag">문장 만들기</span>', ask: '네 조각을 모두 넣어 문장을 만들 때 ★에 들어갈 것은?',
+      prompt: `<div class="q jp">${esc(pre)} ${blanks} ${esc(post)}</div><div class="pcs jp">${shown.map((p, k) => `<span><b>${k + 1}</b>${esc(p)}</span>`).join('')}</div>`,
+      opts: shown.map((p, k) => [esc(p), k === ans]),
+      exp: `<div class="full jp">${esc(pre)} <b>${pcs.map(esc).join(' ')}</b> ${esc(post)}</div>순서: ${order} · ★은 ${star + 1}번째 칸<br>${esc(note)}` };
+  } },
+  c: { name: '글의 문법', ic: '綴', sub: () => `${CQ.length}문항 · 글 속 빈칸 (접속사·문형)`, next() {
+    const it = pickW('c', CQ); seen('c', it.id, Math.min(20, CQ.length >> 1));
+    if (it.c) {
+      const c = it.c, txt = c.text, pre = txt.slice(0, c.at), post = txt.slice(c.at + c.a.length);
+      return { id: it.id, kind: `<span class="tag">N${c.lv} 글의 문법</span>`, ask: '빈칸에 들어갈 가장 알맞은 것은?',
+        prompt: `<div class="pass jp"><h3>${esc(c.title)}</h3>${esc(pre)}<span class="box on">？</span>${esc(post)}</div>`,
+        opts: shuf(c.o.map((o, k) => [esc(o), k === 0])), exp: `${esc(c.why)} → <b class="jp">${esc(c.a)}</b><details><summary>번역 보기</summary>${esc(c.ko)}</details>` };
+    }
+    const ps = P[it.pi], q = ps.q[it.k];
+    const body = ps.p.map(t => esc(t).replace(/\{(\d)\}/g, (m, d) => `<span class="box${+d === it.k + 1 ? ' on' : ''}">${d}</span>`)).join('\n');
+    return { id: it.id, kind: '<span class="tag">N4 글의 문법</span>', ask: `빈칸 ${it.k + 1}에 들어갈 가장 알맞은 것은?`, one: true,
+      prompt: `<div class="pass jp"><h3>${esc(ps.t)}</h3>${body}</div>`,
+      opts: shuf(q[0].map((o, k) => [esc(o), k === 0])), exp: `${esc(q[1])}<details><summary>번역 보기</summary>${esc(ps.ko)}</details>` };
+  } },
+  d: { name: '독해', ic: '読', sub: () => `${DK.length}지문 · ${DK.reduce((a, d) => a + d.qs.length, 0)}문항 · 짧은 글·중간 글·정보 찾기`, next() {
+    let cur = st.dk && DK.find(d => d.id === st.dk.id);
+    if (!cur || st.dk.k >= cur.qs.length) {
+      const L = DK.map(d => ({ id: 'd:' + d.id, d }));
+      cur = pickW('d', L, x => x.d.lv === 4 ? 2 : 1).d; seen('d', 'd:' + cur.id, Math.min(40, DK.length >> 1)); st.dk = { id: cur.id, k: 0 };
+    }
+    const k = st.dk.k, q = cur.qs[k], opts = q.fc || [q.a].concat(q.ch);
+    const T = { short: '짧은 글', mid: '중간 글', info: '정보 찾기' };
+    return { id: 'd:' + cur.id + ':' + k, dk: true, kind: `<span class="tag">N${cur.lv} ${T[cur.t]}</span><span>${esc(cur.title)} · 문제 ${k + 1}/${cur.qs.length}</span>`, ask: '', one: true,
+      prompt: `<div class="pass jp">${R(esc(cur.f || cur.text))}</div><div class="q jp" style="font-size:18px;font-weight:600">${R(esc(q.fq || q.q))}</div>`,
+      opts: shuf(opts.map((o, j) => [R(esc(o)), j === 0])),
+      exp: `${esc(q.why)}<br>근거: <span class="jp">「${esc(q.ev)}」</span>${k === cur.qs.length - 1 ? `<details><summary>번역 보기</summary>${esc(cur.ko)}</details>` : ''}` };
+  } },
+  r: { name: '직전 정리', ic: '要', sub: () => `기출 한자어 ${V.length}개 · 함정 유형 · 접속사·문법 표` }
+};
+
+/* ── 화면 ── */
+let cat = null, Q = null, answered = false;
+function head() {
+  const s = cat && st.stat[cat] || { ok: 0, n: 0 };
+  $('#head').innerHTML = cat ? `<button class="back" id="toMenu">◀ 영역 목록</button><span class="stat">${cat !== 'r' ? `맞힘 ${s.ok} / ${s.n}${s.n ? ` · ${Math.round(s.ok / s.n * 100)}%` : ''}${s.run ? ` · 연속 ${s.run}` : ''}` : ''}</span><h1>${CAT[cat].name}</h1>`
+    : `<a href="./">◀ 한자 앱으로</a><h1>N4 항목별 연습</h1>`;
 }
-function passHTML(pi) {
-  const ps = P[pi];
-  return `<div class="pass"><h3>${esc(ps.t)}</h3>${ps.p.map(t => `<p class="jp">${esc(t).replace(/\{(\d)\}/g, '<span class="box">$1</span>')}</p>`).join('')}<details><summary>번역 보기</summary><p style="font-size:15px;line-height:1.7;margin-top:6px">${esc(ps.ko)}</p></details></div>`;
+function menu() {
+  cat = null; head(); $('#dock').hidden = true;
+  $('#main').innerHTML = `<p class="lead">영역을 고르면 한 문제씩 끝없이 나옵니다. 답을 고르면 맞든 틀리든 해설이 나오고, 「확인」을 누르면 다음 문제입니다. 틀린 문제는 몇 문제 뒤에 다시 나오고, 자주 틀린 것일수록 더 자주 나옵니다.</p>
+  <div class="menu">${Object.entries(CAT).map(([id, c]) => { const s = st.stat[id] || { ok: 0, n: 0 }, pc = s.n ? Math.round(s.ok / s.n * 100) : 0;
+    return `<button class="cat" data-cat="${id}"><span class="ic jp">${c.ic}</span><b>${c.name}</b><span class="rt">${id === 'r' ? '' : s.n ? `<strong>${pc}%</strong>${s.ok}/${s.n}` : '<strong>시작</strong>'}</span><small>${c.sub()}</small>${id === 'r' ? '' : `<span class="meter"><i style="width:${pc}%"></i></span>`}</button>`; }).join('')}</div>
+  <p class="note">한자읽기 문제는 앱의 단어장·한자 카드 예문으로 만들고, 오답은 장음·탁음·촉음·요음·같은 한자의 다른 읽기·비슷한 낱말 읽기로 헷갈리게 만듭니다. 기출 한자어(2000~2025)는 더 자주 나옵니다.</p>`;
+  window.scrollTo(0, 0);
+}
+function ask() {
+  answered = false; $('#dock').hidden = true;
+  Q = CAT[cat].next(); Q.again = fromDue; save();
+  $('#main').innerHTML = `<div class="card" id="qc"><div class="kind">${Q.kind}</div>${Q.ask ? `<div style="font-size:14px;color:var(--sub);margin-top:4px">${Q.ask}</div>` : ''}${Q.prompt}
+    <div class="opts ${Q.one || Q.opts.some(o => o[0].replace(/<[^>]+>/g, '').length > 9) ? 'one' : ''}">${Q.opts.map((o, k) => `<button class="opt jp" data-k="${k}"><i>${k + 1}</i><span>${o[0]}</span></button>`).join('')}</div><div id="ex"></div></div>`;
+  head(); window.scrollTo(0, 0);
+}
+function choose(k) {
+  if (answered) return; answered = true;
+  const ok = !!Q.opts[k][1], s = st.stat[cat] = st.stat[cat] || { ok: 0, n: 0, run: 0 };
+  s.n++; if (ok) { s.ok++; s.run = (s.run || 0) + 1; } else s.run = 0;
+  if (ok) { if (st.w[Q.id]) st.w[Q.id]--; } else { st.w[Q.id] = Math.min(5, (st.w[Q.id] || 0) + 1); if (!Q.dk && !Q.again) (st.due[cat] = st.due[cat] || []).push({ id: Q.id, at: (st.n[cat] || 0) + 4 + (Math.random() * 4 | 0) }); }
+  if (Q.dk) st.dk.k++;
+  save();
+  const btns = document.querySelectorAll('#qc .opt');
+  btns.forEach((b, i) => { if (Q.opts[i][1]) b.classList.add('r'); else if (i === k) b.classList.add('w'); });
+  const wrongs = Q.opts.map((o, i) => [o, i]).filter(([o]) => !o[1] && o[2]);
+  $('#ex').innerHTML = `<div class="exp"><span class="res ${ok ? 'o' : 'x'}">${ok ? '⭕ 정답!' : '❌ 오답 · 정답은 ' + (Q.opts.findIndex(o => o[1]) + 1) + '번'}</span>${Q.exp}
+    ${wrongs.length ? `<ul>${wrongs.map(([o, i]) => `<li><span class="jp">${i + 1} ${o[0]}</span> — ${esc(o[2])}</li>`).join('')}</ul>` : ''}</div>`;
+  head(); $('#dock').hidden = false; $('#go').focus({ preventScroll: true });
 }
 function review() {
+  cat = 'r'; head(); $('#dock').hidden = true;
   const groups = [[3, '세 시기 모두 출제 (가장 중요)'], [2, '두 시기 출제'], [1, '한 번 출제']];
-  const vg = n => `<div class="vg ${st.hide ? 'hide' : ''}" id="vg${n}">${V.filter(v => +v[3] === n).map(v => `<button class="vw"><span class="w jp">${esc(v[0])}</span><span class="y jp">${esc(v[1])}</span><span class="m">${esc(v[2])}</span></button>`).join('')}</div>`;
+  const vg = n => `<div class="vg ${st.hide ? 'hide' : ''}">${V.filter(v => +v[3] === n).map(v => `<button class="vw"><span class="w jp">${esc(v[0])}</span><span class="y jp">${esc(v[1])}</span><span class="m">${esc(v[2])}</span></button>`).join('')}</div>`;
   const T = (h, rows) => `<div class="scroll"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === 0 ? 'jp' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  return `<div class="rev">
-  <div class="bar"><h2>기출 한자어 ${V.length}개</h2><button class="chip ${st.hide ? 'on' : ''}" id="hideY">${st.hide ? '읽기 가림 · 누르면 보임' : '읽기 모두 보임'}</button></div>
-  <p class="howto">2000~2025년 한자읽기에 나온 말입니다. 여러 시기에 나온 말부터 보세요. 카드를 누르면 읽기가 보입니다.</p>
+  $('#main').innerHTML = `<div class="rev">
+  <h2>기출 한자어 ${V.length}개</h2><button class="chip ${st.hide ? 'on' : ''}" id="hideY">${st.hide ? '읽기 가림 · 카드를 누르면 보임' : '읽기 모두 보임'}</button>
   ${groups.map(([n, t]) => `<h3>${t} <span class="cnt">${V.filter(v => +v[3] === n).length}개</span></h3>${vg(n)}`).join('')}
   <h3>한자읽기 함정 유형</h3>
-  ${T(['예', '함정', '기억법'], [['営業·工事·住所·研究', '장음 빠뜨리기', 'えい·こう·じゅう·きゅう — 길게'], ['近所·中止·夕方', '탁음·청음', 'きんじょ·ちゅうし·ゆうがた'], ['出発·特急·切手', '촉음', 'しゅっぱつ·とっきゅう·きって'], ['利用·旅行', '요음 혼동', 'りよう(り+よう) ↔ りょこう'], ['都合·地理', '특수 읽기', 'つごう(と×)·ちり(じ×)'], ['通る·遠い·大きい', 'お 장음', 'とおる·とおい — う로 쓰지 않음'], ['台所·夕方·親指', '연탁', 'だいどころ·ゆうがた·おやゆび']])}
+  ${T(['예', '함정', '기억법'], [['営業·工事·住所·研究', '장음 빠뜨리기', 'えい·こう·じゅう·きゅう — 길게'], ['近所·中止·夕方', '탁음·청음', 'きんじょ·ちゅうし·ゆうがた'], ['出発·特急·切手', '촉음', 'しゅっぱつ·とっきゅう·きって'], ['利用·旅行', '요음 혼동', 'りよう(り+よう) ↔ りょこう'], ['都合·地理', '특수 읽기', 'つごう(と×)·ちり(じ×)'], ['通る·遠い·大きい', 'お 장음', 'とおる·とおい — う로 쓰지 않음'], ['押す·待つ·赤い', '비슷한 낱말', 'おす↔かす·けす / まつ↔もつ / あかい↔あおい']])}
   <h3>접속사 한눈에</h3>
-  ${T(['접속사', '뜻', '쓰임'], [['それで', '그래서', '이유 → 결과 (자연스러운 결과)'], ['だから·ですから', '그러니까', '이유 → 결과·판단'], ['しかし·でも·けれども·だが', '그러나', '예상과 반대'], ['それに', '게다가', '같은 방향 정보 추가'], ['それから', '그리고 나서', '순서·추가'], ['すると', '그러자', '행동 뒤 일어난 일'], ['なぜなら', '왜냐하면', '끝이 〜からだ'], ['たとえば', '예를 들면', '예시'], ['それとも', '아니면', '의문문 선택'], ['または', '또는', '평서문 선택']])}
+  ${T(['접속사', '뜻', '쓰임'], [['それで', '그래서', '이유 → 결과'], ['だから·ですから', '그러니까', '이유 → 결과·판단'], ['しかし·でも·けれども·だが', '그러나', '예상과 반대'], ['それに', '게다가', '같은 방향 정보 추가'], ['それから', '그리고 나서', '순서·추가'], ['すると', '그러자', '행동 뒤 일어난 일'], ['なぜなら', '왜냐하면', '끝이 〜からだ'], ['たとえば', '예를 들면', '예시'], ['それとも', '아니면', '의문문 선택'], ['または', '또는', '평서문 선택']])}
   <h3>N4 문법 핵심</h3>
   ${T(['형태', '뜻', '포인트'], [['書かれる', '수동', '피해 수동: 弟にケーキを食べられた'], ['書かせる', '사역', 'AはBに〜させる'], ['書かせられる / 書かされる', '사역수동', '억지로 ~했다'], ['お＋ます형＋になる', '존경', '상대 행동: お帰りになる'], ['お＋ます형＋する', '겸양', '내 행동: お送りする'], ['いらっしゃる / めしあがる / おっしゃる', '존경 특수', '가다·오다·있다 / 먹다 / 말하다'], ['うかがう / いただく / まいる / もうす', '겸양 특수', '방문·묻다 / 받다·먹다 / 가다·오다 / 말하다'], ['〜てあげる / くれる / もらう', '수수', '나→남 / 남→나 / 내가 받음'], ['ます형＋そうだ', '양태', '보고 판단: ふりそうだ'], ['보통형＋そうだ', '전문', '들은 말: ふるそうだ'], ['〜ようだ / 〜らしい', '추측', '내 판단 / 들은 근거'], ['〜はずだ', '당연한 추측', '근거가 있음'], ['〜ために', '목적', '의지동사 뒤'], ['〜ように', '목적', '가능형·무의지 동사 뒤'], ['〜ことにする / ことになる', '결정', '내가 정함 / 정해짐'], ['〜ようになる', '변화', '할 수 있게 되다'], ['〜ておく / てある / てしまう', '보조동사', '미리 / 상태 / 완료·유감'], ['〜たら / 〜ば / 〜と / 〜なら', '가정', '뒤에 부탁은 たら, 자연법칙은 と']])}
-  <p class="note">문제와 문장은 연습용으로 새로 만든 것이고, 한자어 목록은 2000~2025년 N4 한자읽기에 나온 말을 모은 것입니다.</p></div>`;
+  <p class="note">한자어 목록은 2000~2025년 N4 한자읽기에 나온 말을 모은 것입니다.</p></div>`;
+  window.scrollTo(0, 0);
 }
-function render() {
-  tabs(); sheet();
-  const s = SEC.find(x => x.id === st.tab) || SEC[0];
-  if (!s.qs) { $('#main').innerHTML = review(); return; }
-  const done = s.qs.filter(q => q.id in st.a).length, wrong = s.qs.filter(q => q.id in st.a && !isOk(q)).length;
-  let body = '';
-  if (s.id === 'p') {
-    body = P.map((ps, pi) => passHTML(pi) + s.qs.filter(q => q.pass === pi && (!st.wrong || (q.id in st.a && !isOk(q)))).map(q => card(q, q.blank)).join('')).join('');
-  } else {
-    const list = s.qs.map((q, i) => [q, i]).filter(([q]) => !st.wrong || (q.id in st.a && !isOk(q)));
-    body = list.map(([q, i]) => card(q, i)).join('') || '<p class="empty">틀린 문제가 없어요.</p>';
-  }
-  $('#main').innerHTML = `<div class="bar"><h2>${s.name}</h2>
-    <button class="chip ${st.wrong ? 'on' : ''}" id="onlyWrong">틀린 것만 ${wrong}</button>
-    <button class="chip" id="reset">다시 풀기</button></div>
-    <p class="howto">${s.how} 푼 문제 ${done}/${s.qs.length}</p>${body}`;
-}
-function $(q) { return document.querySelector(q); }
-let resetArm = 0;
+// 영역에 들어갈 때 브라우저 기록을 한 칸 쌓음 → 휴대폰 뒤로가기는 영역 목록으로 (앱 밖으로 나가지 않게)
+function open(id) { cat = id; try { history.pushState({ c: id }, ''); } catch (e) {} if (id === 'r') return review(); ask(); }
+window.addEventListener('popstate', () => { if (cat) menu(); });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.tab) { st.tab = t.dataset.tab; st.wrong = false; save(); render(); window.scrollTo({ top: $('nav').offsetTop }); return; }
-  if (t.dataset.go) { const id = t.dataset.go, sec = ALL.find(x => x[0] === id)[1]; st.tab = sec; st.wrong = false; save(); render(); const c = document.getElementById('c-' + id); if (c) c.scrollIntoView({ block: 'center' }); return; }
-  if (t.dataset.q) {
-    const q = qById(t.dataset.q); if (q.id in st.a) return;
-    st.a[q.id] = +t.dataset.k; save(); sheet();
-    const c = document.getElementById('c-' + q.id), i = +c.querySelector('.qn').textContent.replace(/\D/g, '') - 1;
-    c.outerHTML = card(q, i); return;
-  }
-  if (t.id === 'onlyWrong') { st.wrong = !st.wrong; save(); render(); return; }
-  if (t.id === 'reset') {
-    if (!resetArm) { resetArm = 1; t.textContent = '한 번 더 누르면 지워져요'; t.classList.add('warn'); setTimeout(() => { resetArm = 0; if (t.isConnected) { t.textContent = '다시 풀기'; t.classList.remove('warn'); } }, 3000); return; }
-    resetArm = 0; const s = SEC.find(x => x.id === st.tab); s.qs.forEach(q => delete st.a[q.id]); st.wrong = false; save(); render(); return;
-  }
-  if (t.id === 'hideY') { st.hide = !st.hide; save(); render(); return; }
-  if (t.classList.contains('vw')) { t.classList.toggle('open'); }
+  if (t.dataset.cat) return open(t.dataset.cat);
+  if (t.id === 'toMenu') { if (history.state && history.state.c) history.back(); else menu(); return; }
+  if (t.classList.contains('opt') && t.closest('#qc')) return choose(+t.dataset.k);
+  if (t.id === 'go') return ask();
+  if (t.id === 'hideY') { st.hide = !st.hide; save(); return review(); }
+  if (t.classList.contains('vw')) t.classList.toggle('open');
 });
-render();
+document.addEventListener('keydown', e => { if (!cat || cat === 'r') return; if (!answered && /^[1-4]$/.test(e.key)) choose(+e.key - 1); else if (answered && e.key === 'Enter') ask(); });
+/* 자료 불러오기: 앱의 data/ (한 번 받으면 오프라인에서도) */
+const load = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+(async () => {
+  await load('data/index.js?t=' + Date.now());
+  await Promise.all([['n4drill', 'N4D_VER'], ['bunpo', 'BUNPO_VER'], ['dokkai', 'DOKKAI_VER']].map(([f, v]) => load(`data/${f}.js?v=${window[v] || Date.now()}`)));
+  build();
+  if (!KL.length) $('#main').innerHTML = '<p class="loading">⚠ 문제 자료를 불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요.</p>';
+  else menu();
+})();
 }
 </script>
 </body>
