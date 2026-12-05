@@ -68,7 +68,7 @@ textarea{width:100%;min-height:70px;font:16px/1.6 "Zen Kaku Gothic New","IBM Ple
 .go.alt{background:var(--soft);color:var(--ink);flex:0 0 auto;padding:0 16px}
 .pad{height:90px}
 .list .item{border-bottom:1px dashed var(--line);padding:10px 0}.list .item:last-child{border-bottom:0}
-.list .q{font-size:17px}.list .a{font-size:16px;color:var(--ok)}
+.mine{border-left:4px solid var(--blue);background:var(--blue2);border-radius:10px;padding:10px 12px;margin-top:12px}.mine b{font-size:14px;color:var(--blue)}.mine .jp{font-size:18px;line-height:1.9}.mine .k{font-size:14px;color:var(--sub);margin-top:4px}.list .a{font-size:16px;color:var(--ok)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
@@ -280,6 +280,17 @@ async function micOn() { try { MS = await navigator.mediaDevices.getUserMedia({ 
 function recStart() { if (!st.rec || !MS || !window.MediaRecorder) return; try { chunks = []; MR = new MediaRecorder(MS); MR.ondataavailable = e => chunks.push(e.data); MR.start(); } catch (e) { MR = null; } }
 function recStop(cb) { if (!MR) return cb(null); MR.onstop = () => { if (recURL) URL.revokeObjectURL(recURL); recURL = URL.createObjectURL(new Blob(chunks, { type: MR.mimeType || 'audio/mp4' })); MR = null; cb(recURL); }; try { MR.stop(); } catch (e) { MR = null; cb(null); } }
 
+/* 내 답: 한글·일본어 문장을 섞어 넣으면 글자 종류로 나눔 — 가나가 있거나 한자만 있으면 일본어, 나머지(한글)는 해석 */
+function splitMy(t) {
+  const jp = [], ko = [];
+  for (const seg of String(t || '').replace(/([。．！？!?])\s*/g, '$1\n').replace(/\.(?!\d)\s*/g, '.\n').split('\n')) {
+    const s = seg.trim(); if (!s) continue;
+    if (/[ぁ-ゖァ-ヺ]/.test(s) || (/[一-鿿]/.test(s) && !/[가-힣]/.test(s))) jp.push(s); else ko.push(s);
+  }
+  return { jp: jp.join(''), ko: ko.join(' ') };
+}
+const myBox = id => { const m = splitMy(st.my[id]); if (!m.jp && !m.ko) return ''; return `<div class="mine"><b>📌 등록된 내 답</b>${m.jp ? `<div class="jp">${esc(m.jp)}</div>` : ''}${m.ko ? `<div class="k">${esc(m.ko)}</div>` : ''}${m.jp ? `<div class="says"><button class="sayb" data-say="${esc(m.jp)}">🔊 내 답 듣기</button></div>` : ''}</div>`; };
+
 /* ── 문제 만들기: {part, id, pic(html), q(일본어), k(한국어), a(모범 답), ak, r, say(질문 녹음 열쇠), asay(모범 답 열쇠)} ── */
 const NUMBOX = n => Array.from({ length: n });
 function p2() {
@@ -343,7 +354,7 @@ function menu() {
     <button class="chip ${st.rec ? 'on' : ''}" id="optRec">🎙 내 답 녹음 ${st.rec ? '켬' : '끔'}</button>
     <button class="chip ${st.slow ? 'on' : ''}" id="optSlow">⏱ 시간 ${st.slow ? '여유 (1.5배)' : '실전'}</button>
   </div>
-  <p class="note">모범 답은 연습용 예시입니다. 파트 1은 자기 이야기로 바꿔 「내 답」 칸에 적어 두세요 — 이 휴대폰에만 저장됩니다. 녹음한 내 답도 이 기기 밖으로 나가지 않고, 다음 문제로 가면 지워집니다.</p>`;
+  <p class="note">모범 답은 연습용 예시입니다. 답변 시간이 끝나면 나오는 「내 답」 칸에 한글 해석과 일본어 문장을 넣어 두면, 다음부터 모범 답 아래에 「등록된 내 답」으로 보이고 🔊로 들을 수 있습니다(파트 2 제외). 이 휴대폰에만 저장됩니다 — 이름은 가타카나로 적어야 음성이 바르게 읽습니다. 녹음한 내 답도 이 기기 밖으로 나가지 않고, 다음 문제로 가면 지워집니다.</p>`;
   window.scrollTo(0, 0);
 }
 function startMock() {
@@ -382,13 +393,13 @@ function finish() {
   $('#tlab').textContent = '✅ 답변 시간 끝'; $('#tsec').textContent = ''; $('#tbar').style.width = '0%';
   $('#qtext').innerHTML = qHTML();
   recStop(url => {
-    const my = Q.part === 1 ? `<div style="margin-top:10px"><b style="font-size:14px">내 답 (이 휴대폰에만 저장)</b><textarea id="myAns" class="jp" placeholder="예: イ・〇〇と申します。">${esc(st.my[Q.id] || '')}</textarea></div>` : '';
+    const my = Q.part !== 2 ? `<div id="myBox">${myBox(Q.id)}</div><div style="margin-top:10px"><b style="font-size:14px">✏️ 내 답 (이 휴대폰에만 저장)</b><div class="qk">한글과 일본어로 된 문장을 순서대로 입력하면 나중에 등록된 답으로 함께 보여 줍니다.</div><textarea id="myAns" class="jp" placeholder="제 이름은 김민수입니다.&#10;キム・ミンスと申します。">${esc(st.my[Q.id] || '')}</textarea></div>` : '';
     $('#after').innerHTML = `<div class="ans"><b style="font-size:14px;color:var(--ok)">모범 답</b>
       ${Q.lines ? Q.lines.map((l, i) => `<div class="jp">${i + 1}. ${esc(l)}</div>`).join('') : `<div class="jp">${esc(Q.a)}</div>`}
       ${Q.ak ? `<div class="k">${esc(Q.ak)}</div>` : ''}${Q.r ? `<div class="r">📝 ${esc(Q.r)}</div>` : ''}
-      <div class="says"><button class="sayb" data-say="${esc(Q.a)}">🔊 모범 답 듣기</button>${url ? `<button class="sayb" id="myRec">▶ 내 답 듣기</button>` : ''}</div>${my}</div>`;
+      <div class="says"><button class="sayb" data-say="${esc(Q.a)}">🔊 모범 답 듣기</button>${url ? `<button class="sayb" id="myRec">▶ 내 녹음 듣기</button>` : ''}</div>${my}</div>`;
     if (url) $('#myRec').onclick = () => { stopSay(); AU.src = url; AU.play().catch(() => {}); };
-    if ($('#myAns')) $('#myAns').oninput = e => { st.my[Q.id] = e.target.value; save(); };
+    if ($('#myAns')) $('#myAns').oninput = e => { st.my[Q.id] = e.target.value; save(); $('#myBox').innerHTML = myBox(Q.id); };
     st.done++; save();
     const last = mode === 'mock' && si >= seq.length - 1;
     dock([['qAgain', '🔊 질문', true], ['next', last ? '결과 보기 ▶' : '다음 문제 ▶']]);
@@ -418,8 +429,8 @@ function listView(p) {
       <div class="item"><div class="q jp">${esc(priceQ(PRICE_IT[0])[0])}</div><div class="a jp">${esc(priceA(350)[0])}</div></div>`;
   } else {
     body = listOf(p).map((x, i) => p === 7
-      ? `<div class="item"><div class="kind"><span class="tag">${esc(x.t)}</span></div>${x.a.map((l, j) => `<div class="a jp">${j + 1}. ${esc(l)}</div>`).join('')}<div class="qk">${esc(x.ak)}</div><div class="says"><button class="sayb" data-say="${esc(x.a.join(''))}">🔊 모범 답</button></div></div>`
-      : `<div class="item"><div class="q jp">${i + 1}. ${esc(x.q)}</div><div class="qk">${esc(x.k)}</div><div class="a jp">${esc(x.a)}</div><div class="qk">${esc(x.ak)}</div>${x.r ? `<div class="qk">📝 ${esc(x.r)}</div>` : ''}<div class="says"><button class="sayb" data-say="${esc(x.q)}">🔊 질문</button><button class="sayb" data-say="${esc(x.a)}">🔊 모범 답</button></div></div>`).join('');
+      ? `<div class="item"><div class="kind"><span class="tag">${esc(x.t)}</span></div>${x.a.map((l, j) => `<div class="a jp">${j + 1}. ${esc(l)}</div>`).join('')}<div class="qk">${esc(x.ak)}</div><div class="says"><button class="sayb" data-say="${esc(x.a.join(''))}">🔊 모범 답</button></div>${myBox(`p7:${i}`)}</div>`
+      : `<div class="item"><div class="q jp">${i + 1}. ${esc(x.q)}</div><div class="qk">${esc(x.k)}</div><div class="a jp">${esc(x.a)}</div><div class="qk">${esc(x.ak)}</div>${x.r ? `<div class="qk">📝 ${esc(x.r)}</div>` : ''}<div class="says"><button class="sayb" data-say="${esc(x.q)}">🔊 질문</button><button class="sayb" data-say="${esc(x.a)}">🔊 모범 답</button></div>${myBox(`p${p}:${i}`)}</div>`).join('');
   }
   $('#main').innerHTML = `<div class="opts">${tabs}</div><h3 style="margin:14px 0 4px">파트 ${p} · ${PARTS[p].n}</h3><p class="dir">${PARTS[p].d}</p><div class="card list">${body}</div>`;
   window.scrollTo(0, 0);
