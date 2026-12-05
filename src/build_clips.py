@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 CDIR = os.path.join(ROOT, 'data', 'audio', 'c')
 
 # N4 연습의 손으로 쓴 문장: 음성 엔진·분석기가 다르게 읽기 쉬운 말 (私→わたくし, 日本→にっぽん, 重そう→じゅうそう, 何を→なんを, 世界中→せかいちゅう)
-J_FIX = [('私', 'わたし'), ('日本', 'にほん'), ('重そう', 'おもそう'), ('何を', 'なにを'), ('何も', 'なにも'), ('世界中', 'せかいじゅう')]
+J_FIX = [('私', 'わたし'), ('日本', 'にほん'), ('重そう', 'おもそう'), ('何を', 'なにを'), ('何も', 'なにも'), ('世界中', 'せかいじゅう'), ('明日', 'あした'), ('五月十日', 'ごがつとおか'), ('何人家族', 'なんにんかぞく'), ('町に', 'まちに')]
 
 # 음성 엔진이 낱말만 따로 읽을 때 틀리기 쉬운 말 (氷→ひょう 등, Whisper 검수 audit_n4audio.py 로 찾음) — 가나로 넣음
 KANA_W = set(json.load(open(os.path.join(HERE, 'clip_kana.json'), encoding='utf-8'))) if os.path.exists(os.path.join(HERE, 'clip_kana.json')) else set()

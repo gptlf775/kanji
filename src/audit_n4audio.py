@@ -25,15 +25,17 @@ def jobs(tg):
     scope |= {k for k, (kind, w, y) in items.items() if kind == 'j'}
     scope |= {p['qz'][3] for p in load_js('bunpo.js')['items'] if p.get('qz')}
     scope |= {d['text'] for d in load_js('dokkai.js')['items'] if d['t'] != 'info'}
+    sj = os.path.join(HERE, 'sjpt_say.json')                 # SJPT 모의고사(sjpt.html) 질문·모범 답·그림 문제
+    if os.path.exists(sj): scope |= set(json.load(open(sj, encoding='utf-8')))
     J = dict(J_FIX)
     for k in sorted(scope):
         if k not in items: continue
         kind, w, y = items[k]
         tt = tts_of(tg, kind, w, y, [])
         if not re.search(r'[一-鿿]', tt): continue
-        if kind == 'j':
-            want = analyzer_reading(tg, w)
-            for a, b in [('わたくし', 'わたし'), ('にっぽん', 'にほん'), ('じゅうそう', 'おもそう'), ('なんを', 'なにを'), ('なんも', 'なにも'), ('せかいちゅう', 'せかいじゅう')]: want = want.replace(a, b)
+        if kind in ('j', 'g'):
+            want = analyzer_reading(tg, w if kind == 'j' else tt)
+            for a, b in [('わたくし', 'わたし'), ('にっぽん', 'にほん'), ('じゅうそう', 'おもそう'), ('なんを', 'なにを'), ('なんも', 'なにも'), ('せかいちゅう', 'せかいじゅう'), ('みょうにち', 'あした'), ('あす', 'あした')]: want = want.replace(a, b)
         else: want = y
         fn = os.path.join(ROOT, 'data', 'audio', 'c', hashlib.sha1(tt.encode()).hexdigest()[:10] + '.mp3')
         yield dict(key=k, kind=kind, want=want, tts=tt, fn=fn)

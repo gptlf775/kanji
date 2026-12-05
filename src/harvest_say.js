@@ -95,6 +95,16 @@ if (fs.existsSync(n4say)) for (const [k, kind, w, y] of JSON.parse(fs.readFileSy
   for (const s of S) { const t = strip(s[0] + s[1].join('') + s[2]); add(t, 'j', t, t); }
   for (const ps of P) { const t = strip(ps.p.map(x => x.replace(/\{(\d)\}/g, (m, d) => ps.q[d - 1][0][0])).join('')); add(t, 'j', t, t); }
 }
+// ⑨ SJPT 모의고사(sjpt.html): 질문·모범 답·그림 문제 글 — sjpt.html 의 ==SJ-DATA== 부분을 그대로 돌려 sjAll() 을 받음
+//    [열쇠(화면 글), 음성에 넣을 글] — 둘이 같으면 j(글 그대로, J_FIX 적용), 다르면 g(숫자·조수사를 가나로 바꾼 글)
+{
+  const sj = fs.readFileSync(path.join(ROOT, 'sjpt.html'), 'utf8').replace(/\r\n/g, '\n');
+  const body = sj.slice(sj.indexOf('// ==SJ-DATA=='), sj.indexOf('// ==SJ-END=='));
+  const all = vm.runInThisContext('(() => {\n' + body + '\nreturn sjAll();\n})()');
+  let n = 0; for (const [k, t] of all) { if (!out.has(k)) n++; add(k, k === t ? 'j' : 'g', k, t); }
+  fs.writeFileSync(path.join(__dirname, 'sjpt_say.json'), JSON.stringify(all.map(a => a[0])));   // 음성 검수(audit_n4audio.py) 대상 목록
+  console.log('SJPT 글', all.length, '새 열쇠', n);
+}
 add('こんにちは', 's', 'こんにちは', 'こんにちは');
 
 const arr = [...out.entries()].map(([k, v]) => [k, ...v]);
