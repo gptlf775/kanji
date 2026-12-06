@@ -44,6 +44,13 @@ h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.1;letter-spacing:-.02em
 .act{font-size:70px;letter-spacing:6px}
 .price{display:grid;justify-items:center;gap:4px}.price .e{font-size:70px}.price .t{font:700 22px/1 "IBM Plex Sans KR",sans-serif;background:#fff;color:#16171c;border:2px solid #d0a44b;border-radius:8px;padding:6px 12px}
 .scene{font-size:56px;letter-spacing:4px;text-align:center}
+.ill{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border-radius:10px;background:#fff}
+.pic:has(.ill){padding:8px}
+.panels div:has(img){padding:4px 4px 6px;align-content:start;gap:4px;min-height:0}
+.panels img{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+.panels div:has(img) i{background:var(--bg);border-radius:4px;padding:0 5px;left:8px;top:6px}
+.th{display:block;width:100%;max-width:300px;height:auto;border-radius:8px;background:#fff;border:1px solid var(--line);margin:6px 0}
+.th4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:520px;margin:6px 0}.th4 img{width:100%;height:auto;border-radius:6px;background:#fff;border:1px solid var(--line)}
 .age{display:grid;justify-items:center;gap:6px}.age .e{font-size:80px;line-height:1}.age .t{font:700 22px/1 "IBM Plex Sans KR",sans-serif;background:#fff;color:#16171c;border:2px solid #1c3a8f;border-radius:8px;padding:6px 12px}
 .cal{width:150px;border:2px solid #16171c;border-radius:10px;overflow:hidden;text-align:center;background:#fff;color:#16171c}.cal .m{background:#d93a2b;color:#fff;font:700 18px/1.8 "IBM Plex Sans KR",sans-serif}.cal .d{font:700 56px/1.1 "IBM Plex Sans KR",sans-serif}.cal .w{font-size:15px}.cal .ev{font-size:15px;padding:4px 0 8px}
 .cap{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
@@ -134,7 +141,11 @@ const cmpA = (x, more) => [`${x[0]}の方が${more ? '多い' : '少ない'}で�
 const ACT = [['🏃', '走っています。', 'はしって います。'], ['🧑📖', '本を読んでいます。', 'ほんを よんで います。'], ['🧑🍜', 'ラーメンを食べています。', 'ラーメンを たべて います。'], ['🧑☕', 'コーヒーを飲んでいます。', 'コーヒーを のんで います。'],
   ['🧑🎤', '歌を歌っています。', 'うたを うたって います。'], ['🚴', '自転車に乗っています。', 'じてんしゃに のって います。'], ['🏊', '泳いでいます。', 'およいで います。'], ['🧑📞', '電話をしています。', 'でんわを して います。'],
   ['😴🛏️', '寝ています。', 'ねて います。'], ['🧑🍳', '料理を作っています。', 'りょうりを つくって います。'], ['🧑🎸', 'ギターをひいています。', 'ギターを ひいて います。'], ['🧑🧹', 'そうじをしています。', 'そうじを して います。'],
-  ['🧑📺', 'テレビを見ています。', 'テレビを みて います。'], ['🧑💻', 'パソコンを使っています。', 'パソコンを つかって います。']];
+  ['🧑📺', 'テレビを見ています。', 'テレビを みて います。'], ['🧑💻', 'パソコンを使っています。', 'パソコンを つかって います。'],
+  ['🧑📱', 'スマホでメッセージを送っています。', 'スマホで メッセージを おくって います。'], ['🧑📷', '写真を撮っています。', 'しゃしんを とって います。'], ['🧑🪥', '歯をみがいています。', 'はを みがいて います。'],
+  ['🧑🎨', '絵をかいています。', 'えを かいて います。'], ['🧑🚗', '車を運転しています。', 'くるまを うんてんして います。'], ['🧑🧺', '洗濯をしています。', 'せんたくを して います。'],
+  ['🧑🚏', 'バスを待っています。', 'バスを まって います。'], ['🧑✉️', '手紙を書いています。', 'てがみを かいて います。'], ['🧑🛒', '買い物をしています。', 'かいものを して います。'],
+  ['🧑🐕', '犬と散歩しています。', 'いぬと さんぽして います。']];   // 그림: img/sj/act-00 … (순서 = 이 목록 순서)
 const ACTQ = ['この人は何をしていますか。', 'この人は何をしていますか。'];
 const HOURK = ['', 'いちじ', 'にじ', 'さんじ', 'よじ', 'ごじ', 'ろくじ', 'しちじ', 'はちじ', 'くじ', 'じゅうじ', 'じゅういちじ', 'じゅうにじ'];
 const MINS = [[0, '', ''], [10, '十分', 'じゅっぷん'], [15, '十五分', 'じゅうごふん'], [20, '二十分', 'にじゅっぷん'], [30, '半', 'はん'], [40, '四十分', 'よんじゅっぷん'], [45, '四十五分', 'よんじゅうごふん'], [50, '五十分', 'ごじゅっぷん']];
@@ -378,6 +389,9 @@ const myBox = id => { const m = splitMy(st.my[id]); if (!m.jp && !m.ko) return '
 
 /* ── 문제 만들기: {part, id, pic(html), q(일본어), k(한국어), a(모범 답), ak, r, say(질문 녹음 열쇠), asay(모범 답 열쇠)} ── */
 const NUMBOX = n => Array.from({ length: n });
+/* 장면 그림 (img/sj/*.webp, 흑백 삽화) — 이름 = 목록 번호라서 목록은 뒤에만 덧붙임 */
+const IMG = n => `img/sj/${n}.webp`, p2d = i => String(i).padStart(2, '0');
+const ill = (n, alt, cls = 'ill') => `<img class="${cls}" src="${IMG(n)}" alt="${esc(alt || '')}" width="640" height="480" loading="lazy" decoding="async">`;
 function p2() {
   const kind = pick(['cnt', 'cnt', 'loc', 'loc', 'cmp', 'act', 'time', 'price', 'age', 'day']);
   if (kind === 'cnt') {
@@ -395,7 +409,7 @@ function p2() {
     const more = Math.random() < 0.6, win = (na > nb) === more ? a : b, [q] = cmpQ(a, b, more), [ans] = cmpA(win, more);
     return { pic: `<div class="cmp"><div>${NUMBOX(na).map(() => a[2]).join('')}</div><div>${NUMBOX(nb).map(() => b[2]).join('')}</div></div>`, q, k: more ? '어느 쪽이 많습니까?' : '어느 쪽이 적습니까?', a: ans, ak: '', r: `${more ? '多い(おおい)' : '少ない(すくない)'} · 길게: ${win[0]}の方が${(win === a ? b : a)[0]}より${more ? '多い' : '少ない'}です。`, id: 'p2m' };
   }
-  if (kind === 'act') { const x = pick(ACT); return { pic: `<div class="act">${x[0]}</div>`, q: ACTQ[0], k: '이 사람은 무엇을 하고 있습니까?', a: x[1], ak: '', r: '〜ています(지금 하고 있는 동작)', id: 'p2a' }; }
+  if (kind === 'act') { const ai = ri(0, ACT.length - 1), x = ACT[ai]; return { pic: ill('act-' + p2d(ai), '동작 그림'), q: ACTQ[0], k: '이 사람은 무엇을 하고 있습니까?', a: x[1], ak: '', r: '〜ています(지금 하고 있는 동작)', id: 'p2a' }; }
   if (kind === 'time') {
     const h = ri(1, 12), m = pick(MINS), [a] = timeA(h, m), ang = (h % 12) * 30 + m[0] / 2, mang = m[0] * 6;
     const svg = `<svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="54" fill="#fff" stroke="#16171c" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => { const t = i * 30 * Math.PI / 180; return `<text x="${60 + 42 * Math.sin(t)}" y="${60 - 42 * Math.cos(t) + 5}" font-size="13" text-anchor="middle" fill="#16171c">${i || 12}</text>`; }).join('')}<line x1="60" y1="60" x2="${60 + 26 * Math.sin(ang * Math.PI / 180)}" y2="${60 - 26 * Math.cos(ang * Math.PI / 180)}" stroke="#16171c" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="${60 + 40 * Math.sin(mang * Math.PI / 180)}" y2="${60 - 40 * Math.cos(mang * Math.PI / 180)}" stroke="#d93a2b" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#16171c"/></svg>`;
@@ -425,8 +439,9 @@ function deckNext(p) {
 function makeQ(p, idx) {
   if (p === 2) return Object.assign({ part: 2 }, p2());
   const L = listOf(p), i = idx !== undefined ? idx : deckNext(p), x = L[i];
-  if (p === 7) return { part: 7, id: 'p7:' + i, pic: `<div class="panels">${x.p.map((c, j) => `<div><i>${j + 1}</i><span>${c[0]}</span><small>${esc(c[1])}</small></div>`).join('')}</div>`, q: P7Q[0], k: P7Q[1] + ' — ' + x.t, a: x.a.join(''), lines: x.a, ak: x.ak, r: x.r };
-  return { part: p, id: `p${p}:${i}`, pic: p === 3 ? `<div><div class="scene">${x.e}</div><div class="cap">${esc(x.c)}</div></div>` : '', q: x.q, k: x.k, a: x.a, ak: x.ak, r: x.r || '' };
+  if (p === 7) return { part: 7, id: 'p7:' + i, pic: `<div class="panels">${x.p.map((c, j) => `<div><i>${j + 1}</i>${ill(`p7-${i}-${j + 1}`, c[1], '')}<small>${esc(c[1])}</small></div>`).join('')}</div>`, q: P7Q[0], k: P7Q[1] + ' — ' + x.t, a: x.a.join(''), lines: x.a, ak: x.ak, r: x.r };
+  const pic = p === 3 ? `<div style="width:100%">${ill('p3-' + p2d(i), x.c)}<div class="cap">${esc(x.c)}</div></div>` : p === 6 ? ill('p6-' + p2d(i), '상황 그림') : '';
+  return { part: p, id: `p${p}:${i}`, pic, q: x.q, k: x.k, a: x.a, ak: x.ak, r: x.r || '' };
 }
 
 /* ── 화면 ── */
@@ -528,8 +543,8 @@ function listView(p) {
       <div class="item"><div class="q jp">${esc(WDQ[0])}</div><div class="a jp">${esc(wdA(WD[4])[0])}</div></div>`;
   } else {
     body = listOf(p).map((x, i) => p === 7
-      ? `<div class="item"><div class="kind"><span class="tag">${esc(x.t)}</span></div>${x.a.map((l, j) => `<div class="a jp">${j + 1}. ${esc(l)}</div>`).join('')}<div class="qk">${esc(x.ak)}</div><div class="says"><button class="sayb" data-say="${esc(x.a.join(''))}">🔊 모범 답</button></div>${myBox(`p7:${i}`)}</div>`
-      : `<div class="item"><div class="q jp">${i + 1}. ${esc(x.q)}</div><div class="qk">${esc(x.k)}</div><div class="a jp">${esc(x.a)}</div><div class="qk">${esc(x.ak)}</div>${x.r ? `<div class="qk">📝 ${esc(x.r)}</div>` : ''}<div class="says"><button class="sayb" data-say="${esc(x.q)}">🔊 질문</button><button class="sayb" data-say="${esc(x.a)}">🔊 모범 답</button></div>${myBox(`p${p}:${i}`)}</div>`).join('');
+      ? `<div class="item"><div class="kind"><span class="tag">${esc(x.t)}</span></div><div class="th4">${x.p.map((c, j) => ill(`p7-${i}-${j + 1}`, c[1], '')).join('')}</div>${x.a.map((l, j) => `<div class="a jp">${j + 1}. ${esc(l)}</div>`).join('')}<div class="qk">${esc(x.ak)}</div><div class="says"><button class="sayb" data-say="${esc(x.a.join(''))}">🔊 모범 답</button></div>${myBox(`p7:${i}`)}</div>`
+      : `<div class="item">${p === 3 || p === 6 ? ill(`p${p}-${p2d(i)}`, x.c || '상황 그림', 'th') : ''}<div class="q jp">${i + 1}. ${esc(x.q)}</div><div class="qk">${esc(x.k)}</div><div class="a jp">${esc(x.a)}</div><div class="qk">${esc(x.ak)}</div>${x.r ? `<div class="qk">📝 ${esc(x.r)}</div>` : ''}<div class="says"><button class="sayb" data-say="${esc(x.q)}">🔊 질문</button><button class="sayb" data-say="${esc(x.a)}">🔊 모범 답</button></div>${myBox(`p${p}:${i}`)}</div>`).join('');
   }
   $('#main').innerHTML = `<div class="opts">${tabs}</div><h3 style="margin:14px 0 4px">파트 ${p} · ${PARTS[p].n}</h3><p class="dir">${PARTS[p].d}</p><div class="card list">${body}</div>`;
   window.scrollTo(0, 0);
