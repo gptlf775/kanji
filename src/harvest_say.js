@@ -105,6 +105,15 @@ if (fs.existsSync(n4say)) for (const [k, kind, w, y] of JSON.parse(fs.readFileSy
   fs.writeFileSync(path.join(__dirname, 'sjpt_say.json'), JSON.stringify(all.map(a => a[0])));   // 음성 검수(audit_n4audio.py) 대상 목록
   console.log('SJPT 글', all.length, '새 열쇠', n);
 }
+// ⑩ 차근차근공부(step.html): 예시 낱말·활용형(가나 → k) · 예문(글 그대로 → j, J_FIX 적용)
+{
+  const sp = fs.readFileSync(path.join(ROOT, 'step.html'), 'utf8').replace(/\r\n/g, '\n');
+  const body = sp.slice(sp.indexOf('// ==ST-DATA=='), sp.indexOf('// ==ST-END=='));
+  const all = vm.runInThisContext('(() => {\n' + body + '\nreturn stAll();\n})()');
+  let n = 0; for (const [k] of all) { if (!out.has(k)) n++; add(k, /[一-鿿0-9]/.test(k) ? 'j' : 'k', k, k); }
+  fs.writeFileSync(path.join(__dirname, 'step_say.json'), JSON.stringify([...new Set(all.map(a => a[0]))]));
+  console.log('차근차근 글', all.length, '새 열쇠', n);
+}
 add('こんにちは', 's', 'こんにちは', 'こんにちは');
 
 const arr = [...out.entries()].map(([k, v]) => [k, ...v]);

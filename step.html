@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차근차근공부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 차근차근공부 — 한 걸음 = 핵심 공식 → 예시(바뀌는 부분 색) → 예문 → 바로 풀기(5문제)
+   색: 남색 #1c3a8f(머리·공식), 주황 #e0662a(바뀌는 끝), 초록 #138a55(맞음), 빨강 #c8372d(틀림) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#16171c,#eceef4);--sub:light-dark(#5d6170,#a3a8b8);--line:light-dark(#dfe2ea,#2a2e3b);--soft:light-dark(#f3f5fa,#171a23);--blue:light-dark(#1c3a8f,#8fa8ff);--blue2:light-dark(#e7ecfb,#1b2442);--or:light-dark(#e0662a,#ff9a5c);--ors:light-dark(#fff0e6,#3a2213);--ok:light-dark(#138a55,#4cd393);--oks:light-dark(#e3f5ec,#123526);--ng:light-dark(#c8372d,#ff7b70);--ngs:light-dark(#fdeceb,#3a1715);--tip:light-dark(#fff6dc,#2c2614)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.jp{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--blue);color:#fff;padding:12px 0 14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+header a,header button.back{color:#fff;font:600 15px/1 inherit;text-decoration:none;background:none;border:0;padding:0;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+h1{margin:0;font-size:clamp(23px,6vw,32px);line-height:1.15;letter-spacing:-.02em;flex-basis:100%}
+.hs{font-size:14px;opacity:.85;flex-basis:100%}
+.right{margin-left:auto;font-size:14px}
+.lead{color:var(--sub);font-size:15px;margin:14px 0 0}
+.prog{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--ok)}
+.stage{margin:20px 0 6px;font-size:17px;display:flex;gap:8px;align-items:baseline}.stage small{color:var(--sub);font-weight:400;font-size:13px}
+.steps{display:grid;gap:8px}
+.sb{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px;cursor:pointer;font:inherit;min-height:56px}
+.sb .n{width:36px;height:36px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:15px}
+.sb.done .n{background:var(--ok);color:#fff}
+.sb b{font-size:16px}.sb small{color:var(--sub);font-size:13px;display:block;line-height:1.35}
+.sb .go{color:var(--sub);font-size:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0;background:var(--bg)}
+.card h2{margin:0 0 8px;font-size:17px}
+.rule{background:var(--blue2);border:2px solid var(--blue);border-radius:14px;padding:12px 14px}
+.rule .ln{font-size:17px;line-height:1.75}
+.rule b{color:var(--or)}.rule i{font-style:normal;color:var(--sub)}
+.rule .jp{font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 13px/1.2 inherit;cursor:pointer;min-height:36px}
+.chip.on{border-color:var(--blue);color:var(--blue);background:var(--blue2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+td.f{font-size:18px;white-space:nowrap}
+td.f b{color:var(--or);font-weight:700}
+td .m{font-size:13px;color:var(--sub)}
+tr.sayrow{cursor:pointer}
+tr.sayrow:active{background:var(--soft)}
+.hg{display:block;font:12px/1.2 "IBM Plex Sans KR",sans-serif;color:var(--sub);margin-top:2px}
+.grid4{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;font-size:15px}
+.grid4 div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center}
+.grid4 .h{background:var(--soft);font-size:12px;color:var(--sub);font-weight:600;display:grid;place-items:center}
+.grid4 .c{font-size:18px;cursor:pointer}
+.ex{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--line);background:none;color:inherit;padding:10px 0;font:inherit;cursor:pointer}
+.ex:last-child{border-bottom:0}
+.ex .j{font-size:19px;line-height:2.1}
+.ex .k{font-size:14px;color:var(--sub)}
+.nor rt{display:none}
+rt{font-size:.5em;color:var(--sub)}
+.kl{text-decoration:underline dotted var(--blue);text-underline-offset:3px;cursor:pointer}
+.tip{background:var(--tip);border-radius:12px;padding:10px 12px;font-size:15px}
+.tip .jp{font-size:16px}
+.ktiles{display:flex;flex-wrap:wrap;gap:6px}
+.kt{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 8px;cursor:pointer;font:inherit;display:grid;justify-items:center;min-width:58px}
+.kt .c{font-size:22px;line-height:1.2}.kt small{font-size:11px;color:var(--sub)}
+.kt.lv1{border-color:#9CC9F0}.kt.lv3{border-color:var(--ok);background:var(--oks)}
+.q{font-size:18px;margin:6px 0 10px}
+.q .big{font-size:26px}
+.choices{display:grid;gap:8px}
+.cb{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font:500 19px/1.3 "Zen Kaku Gothic New","IBM Plex Sans KR",sans-serif;text-align:left;cursor:pointer;min-height:52px}
+.cb.ok{border-color:var(--ok);background:var(--oks)}.cb.ng{border-color:var(--ng);background:var(--ngs)}
+.cb:disabled{cursor:default}
+.exp{margin-top:12px;border-left:4px solid var(--ok);background:var(--oks);border-radius:10px;padding:10px 12px}
+.exp.ng{border-color:var(--ng);background:var(--ngs)}
+.exp .jp{font-size:19px}
+.qbar{display:flex;gap:4px;margin:4px 0 0}.qbar i{flex:1;height:6px;border-radius:4px;background:var(--soft)}.qbar i.ok{background:var(--ok)}.qbar i.ng{background:var(--ng)}.qbar i.cur{background:var(--blue)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:8px}
+.dock[hidden]{display:none}
+.gob{flex:1;max-width:520px;min-height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:700 17px/1 inherit;cursor:pointer}
+.gob.alt{background:var(--soft);color:var(--ink);flex:0 0 auto;padding:0 14px}
+.pad{height:90px}
+.pop{position:fixed;inset:0;background:#0007;display:grid;place-items:end center;z-index:20}
+.pop[hidden]{display:none}
+.pop .in{background:var(--bg);color:var(--ink);width:min(560px,100%);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto}
+.pop .kk{font-size:56px;line-height:1;float:left;margin:0 14px 4px 0}
+.pop .row{clear:both;padding-top:8px}
+.pop .w{font-size:17px}
+.note{font-size:13px;color:var(--sub);margin:18px 0 30px}
+button:focus-visible,.kl:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:560px){td.f{font-size:17px}.ex .j{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap" id="head"><a href="./">◀ 한자 앱으로</a><h1>차근차근공부</h1></div></header>
+<main class="wrap" id="main"><p class="lead">불러오는 중…</p></main>
+<div class="dock" id="dock" hidden></div>
+<div class="pop" id="pop" hidden><div class="in" id="popIn"></div></div>
+<script>
+{
+// ==ST-DATA== (src/harvest_say.js 가 이 사이를 그대로 실행해 stAll() 의 글을 녹음함)
+/* ── 활용 엔진: 한자 앱(index.html)의 conjVerb·conjAdj 와 같은 규칙 · teo = 틀린 답 만들기용 て형 끝 바꾸기 ── */
+const GROW = { u: 'うくぐすつぬぶむる', a: 'わかがさたなばまら', i: 'いきぎしちにびみり', e: 'えけげせてねべめれ', o: 'おこごそとのぼもろ' };
+let ROWX = null;                                                        // 틀린 답 만들기용: 단 바꾸기 실수 (예: い단 대신 あ단)
+const gsh = (c, to) => GROW[(ROWX && ROWX[to]) || to][GROW.u.indexOf(c)];
+function conjVerb(w, y, g, teo) {
+  const R = {};
+  if (g === '3s' || g === '3k') {
+    const T = g === '3s'
+      ? { dict: 'する', masu: 'します', nai: 'しない', ta: 'した', nakatta: 'しなかった', te: 'して', tai: 'したい', pot: 'できる', vol: 'しよう', ba: 'すれば' }
+      : { dict: 'くる', masu: 'きます', nai: 'こない', ta: 'きた', nakatta: 'こなかった', te: 'きて', tai: 'きたい', pot: 'こられる', vol: 'こよう', ba: 'くれば' };
+    const pw = w.slice(0, -2), py = y.slice(0, -2), kanji = g === '3k' && w.endsWith('来る');
+    for (const k in T) R[k] = [pw + (kanji ? '来' + T[k].slice(1) : T[k]), py + T[k]];
+    return R;
+  }
+  const both = f => [f(w.slice(0, -1), w.slice(-1)), f(y.slice(0, -1), y.slice(-1))];
+  if (g === '2') {
+    const T = { dict: 'る', masu: 'ます', nai: 'ない', ta: 'た', nakatta: 'なかった', te: 'て', tai: 'たい', pot: 'られる', vol: 'よう', ba: 'れば' };
+    for (const k in T) R[k] = both(s => s + T[k]);
+    return R;
+  }
+  const TE = { う: 'って', つ: 'って', る: 'って', む: 'んで', ぶ: 'んで', ぬ: 'んで', く: 'いて', ぐ: 'いで', す: 'して' };
+  const te = (s, l) => s + (teo || (g === '1k' ? 'って' : TE[l]));
+  const ist = (s, l) => s + gsh(l, 'i');
+  R.dict = both((s, l) => s + l);
+  R.masu = both((s, l) => ist(s, l) + 'ます');
+  R.nai = both((s, l) => s + gsh(l, 'a') + 'ない');
+  R.nakatta = both((s, l) => s + gsh(l, 'a') + 'なかった');
+  R.te = both(te);
+  R.ta = both((s, l) => te(s, l).replace(/て$/, 'た').replace(/で$/, 'だ'));
+  R.tai = both((s, l) => ist(s, l) + 'たい');
+  R.pot = both((s, l) => s + gsh(l, 'e') + 'る');
+  R.vol = both((s, l) => s + gsh(l, 'o') + 'う');
+  R.ba = both((s, l) => s + gsh(l, 'e') + 'ば');
+  return R;
+}
+function conjAdj(w, y, t, noIrr) {
+  const R = {}, both = f => [f(w), f(y)];
+  if (t === 'na') {
+    const T = { dict: 'だ', desu: 'です', neg: 'じゃない', past: 'だった', pastneg: 'じゃなかった', te: 'で', adv: 'に', attr: 'な', deshita: 'でした' };
+    for (const k in T) R[k] = both(s => s + T[k]);
+    return R;
+  }
+  const irr = !noIrr && y.endsWith('いい');                           // いい → よ로 활용 (よくない·よかった)
+  const st = s => irr ? s.slice(0, -2) + 'よ' : s.slice(0, -1);
+  const T = { neg: 'くない', past: 'かった', pastneg: 'くなかった', te: 'くて', adv: 'く' };
+  R.dict = both(s => s); R.desu = both(s => s + 'です');
+  for (const k in T) R[k] = both(s => st(s) + T[k]);
+  return R;
+}
+function conjNoun(w, y) { const both = s => [w + s, y + s]; return { desu: both('です'), ja: both('じゃありません'), deshita: both('でした'), jade: both('じゃありませんでした'), da: both('だ'), janai: both('じゃない') }; }
+/* ── 단어 창고 (N5·N4 기본 낱말) ── */
+const VB = [['会う', 'あう', '1', '만나다'], ['買う', 'かう', '1', '사다'], ['待つ', 'まつ', '1', '기다리다'], ['持つ', 'もつ', '1', '들다·가지다'], ['作る', 'つくる', '1', '만들다'], ['乗る', 'のる', '1', '타다'],
+  ['帰る', 'かえる', '1', '돌아가다'], ['入る', 'はいる', '1', '들어가다'], ['走る', 'はしる', '1', '달리다'], ['知る', 'しる', '1', '알다'], ['切る', 'きる', '1', '자르다'], ['休む', 'やすむ', '1', '쉬다'], ['住む', 'すむ', '1', '살다'],
+  ['読む', 'よむ', '1', '읽다'], ['飲む', 'のむ', '1', '마시다'], ['遊ぶ', 'あそぶ', '1', '놀다'], ['呼ぶ', 'よぶ', '1', '부르다'], ['書く', 'かく', '1', '쓰다'], ['聞く', 'きく', '1', '듣다·묻다'],
+  ['行く', 'いく', '1k', '가다'], ['泳ぐ', 'およぐ', '1', '헤엄치다'], ['急ぐ', 'いそぐ', '1', '서두르다'], ['話す', 'はなす', '1', '이야기하다'], ['貸す', 'かす', '1', '빌려주다'], ['洗う', 'あらう', '1', '씻다'],
+  ['食べる', 'たべる', '2', '먹다'], ['見る', 'みる', '2', '보다'], ['起きる', 'おきる', '2', '일어나다'], ['寝る', 'ねる', '2', '자다'], ['着る', 'きる', '2', '입다'], ['借りる', 'かりる', '2', '빌리다'],
+  ['教える', 'おしえる', '2', '가르치다'], ['忘れる', 'わすれる', '2', '잊다'], ['開ける', 'あける', '2', '열다'], ['出かける', 'でかける', '2', '외출하다'],
+  ['する', 'する', '3s', '하다'], ['来る', 'くる', '3k', '오다'], ['勉強する', 'べんきょうする', '3s', '공부하다'], ['運動する', 'うんどうする', '3s', '운동하다']];
+const EXC = ['帰る', '入る', '走る', '知る', '切る'];                    // 모양은 2그룹인데 1그룹
+const VSHOW = [['会う', '待つ', '作る', '休む', '飲む', '遊ぶ', '書く', '泳ぐ', '話す', '行く', '帰る', '食べる', '見る', 'する', '来る'],
+  ['買う', '持つ', '乗る', '住む', '読む', '呼ぶ', '聞く', '急ぐ', '貸す', '行く', '入る', '起きる', '寝る', '勉強する', '来る']];
+const IA = [['高い', 'たかい', '비싸다·높다'], ['安い', 'やすい', '싸다'], ['大きい', 'おおきい', '크다'], ['小さい', 'ちいさい', '작다'], ['新しい', 'あたらしい', '새롭다'], ['古い', 'ふるい', '낡다·오래되다'],
+  ['暑い', 'あつい', '덥다'], ['寒い', 'さむい', '춥다'], ['楽しい', 'たのしい', '즐겁다'], ['難しい', 'むずかしい', '어렵다'], ['忙しい', 'いそがしい', '바쁘다'], ['おいしい', 'おいしい', '맛있다'],
+  ['遠い', 'とおい', '멀다'], ['近い', 'ちかい', '가깝다'], ['広い', 'ひろい', '넓다'], ['いい', 'いい', '좋다']];
+const NA = [['静か', 'しずか', '조용하다'], ['有名', 'ゆうめい', '유명하다'], ['便利', 'べんり', '편리하다'], ['元気', 'げんき', '건강하다'], ['好き', 'すき', '좋아하다'], ['嫌い', 'きらい', '싫어하다'],
+  ['上手', 'じょうず', '잘하다'], ['下手', 'へた', '못하다'], ['簡単', 'かんたん', '간단하다'], ['きれい', 'きれい', '예쁘다·깨끗하다'], ['親切', 'しんせつ', '친절하다'], ['暇', 'ひま', '한가하다'], ['大切', 'たいせつ', '소중하다'], ['大丈夫', 'だいじょうぶ', '괜찮다']];
+const NN = [['学生', 'がくせい', '학생'], ['先生', 'せんせい', '선생님'], ['会社員', 'かいしゃいん', '회사원'], ['休み', 'やすみ', '쉬는 날'], ['雨', 'あめ', '비'], ['日本人', 'にほんじん', '일본 사람'], ['医者', 'いしゃ', '의사'], ['病気', 'びょうき', '병']];
+/* ── 활용 칸: R(활용 결과) → [표기, 읽기] · bad = 자주 하는 실수(틀린 보기) ── */
+const cat = (p, s, sk) => [p[0] + s, p[1] + (sk === undefined ? s : sk)];
+const mst = R => R.masu.map(x => x.slice(0, -2)), nst = R => R.nai.map(x => x.slice(0, -2));
+const C = {
+  dict: ['사전형', R => R.dict], masu: ['ます형 (합니다)', R => R.masu], masen: ['ません (안 합니다)', R => cat(mst(R), 'ません')], mashita: ['ました (했습니다)', R => cat(mst(R), 'ました')],
+  masendeshita: ['ませんでした (안 했습니다)', R => cat(mst(R), 'ませんでした')], mashou: ['ましょう (합시다)', R => cat(mst(R), 'ましょう')],
+  nai: ['ない형 (안 한다)', R => R.nai], nakatta: ['なかった (안 했다)', R => R.nakatta], te: ['て형 (하고·해서)', R => R.te], ta: ['た형 (했다)', R => R.ta],
+  tai: ['たい (하고 싶다)', R => R.tai], takunai: ['たくない (하고 싶지 않다)', R => cat(mst(R), 'たくない')], takatta: ['たかった (하고 싶었다)', R => cat(mst(R), 'たかった')],
+  niiku: ['に行きます (하러 갑니다)', R => cat(mst(R), 'に行きます', 'にいきます')], nikuru: ['に来ました (하러 왔습니다)', R => cat(mst(R), 'に来ました', 'にきました')],
+  nagara: ['ながら (하면서)', R => cat(mst(R), 'ながら')], sugiru: ['すぎる (너무 ~하다)', R => cat(mst(R), 'すぎる')], yasui: ['やすい (하기 쉽다)', R => cat(mst(R), 'やすい')], nikui: ['にくい (하기 어렵다)', R => cat(mst(R), 'にくい')],
+  kata: ['方 (하는 법)', R => cat(mst(R), '方', 'かた')],
+  teiru: ['ています (하고 있습니다)', R => cat(R.te, 'います')], tekudasai: ['てください (해 주세요)', R => cat(R.te, 'ください')], temoii: ['てもいいです (해도 됩니다)', R => cat(R.te, 'もいいです')],
+  tewa: ['てはいけません (하면 안 됩니다)', R => cat(R.te, 'はいけません')], tekara: ['てから (하고 나서)', R => cat(R.te, 'から')], temiru: ['てみます (해 봅니다)', R => cat(R.te, 'みます')],
+  teoku: ['ておきます (해 둡니다)', R => cat(R.te, 'おきます')], teshimau: ['てしまいました (해 버렸습니다)', R => cat(R.te, 'しまいました')],
+  chau: ['ちゃった (해 버렸다·회화)', R => R.te.map(x => x.replace(/て$/, 'ちゃった').replace(/で$/, 'じゃった'))],
+  naide: ['ないでください (하지 마세요)', R => cat(R.nai, 'でください')], nakutemo: ['なくてもいいです (안 해도 됩니다)', R => cat(nst(R), 'なくてもいいです')],
+  nakereba: ['なければなりません (해야 합니다)', R => cat(nst(R), 'なければなりません')], naihou: ['ないほうがいいです (안 하는 게 좋습니다)', R => cat(R.nai, 'ほうがいいです')],
+  tahou: ['たほうがいいです (하는 게 좋습니다)', R => cat(R.ta, 'ほうがいいです')], takoto: ['たことがあります (한 적이 있습니다)', R => cat(R.ta, 'ことがあります')],
+  takotonai: ['たことがありません (한 적이 없습니다)', R => cat(R.ta, 'ことがありません')], tara: ['たら (하면)', R => cat(R.ta, 'ら')], taradou: ['たらどうですか (하는 게 어때요?)', R => cat(R.ta, 'らどうですか')],
+  tari: ['たり (하거나)', R => cat(R.ta, 'り')], pot: ['가능형 (할 수 있다)', R => R.pot], potmasu: ['가능형 정중 (할 수 있습니다)', R => cat(R.pot.map(x => x.slice(0, -1)), 'ます')],
+  vol: ['의지형 (하자·하려고)', R => R.vol], volto: ['と思います (하려고 합니다)', R => cat(R.vol, 'と思います', 'とおもいます')], ba: ['ば형 (하면)', R => R.ba],
+  // 형용사
+  aDict: ['기본형', R => R.dict], aNeg: ['부정 (~지 않다)', R => R.neg], aPast: ['과거 (~었다)', R => R.past], aPastneg: ['과거 부정 (~지 않았다)', R => R.pastneg],
+  aDesu: ['정중 (~습니다)', R => R.desu], aNegD: ['정중 부정', R => cat(R.neg, 'です')], aPastD: ['정중 과거', R => R.deshita || cat(R.past, 'です')], aPastnegD: ['정중 과거 부정', R => cat(R.pastneg, 'です')],
+  aTe: ['연결 (~고·~어서)', R => R.te], aNaru: ['~게 되다', R => cat(R.adv, 'なります')], aAttr: ['명사 앞 (な)', R => R.attr],
+  // 명사
+  nDesu: ['です (~입니다)', R => R.desu], nJa: ['じゃありません (~가 아닙니다)', R => R.ja], nDeshita: ['でした (~였습니다)', R => R.deshita], nJade: ['じゃありませんでした (~가 아니었습니다)', R => R.jade]
+};
+const BAD = {                                                           // 칸별 흔한 실수 (기본형 [표기, 읽기] → 틀린 [표기, 읽기])
+  aPastD: [p => cat(p, 'でした')], aNegD: [p => cat(p, 'じゃないです')], aNeg: [p => cat(p, 'じゃない')], aPast: [p => cat(p, 'だった')],
+  aTe: [p => cat(p, 'で'), p => cat(p, 'くて')], aNaru: [p => cat(p, 'くなります'), p => cat(p, 'になります')], aAttr: [p => cat(p, 'の'), p => cat(p, 'だ')],
+  ba: [p => cat(p, 'ば'), p => cat(p, 'れば')],
+  nJa: [p => cat(p, 'じゃないでした')], nJade: [p => cat(p, 'でしたじゃありません')], nDeshita: [p => cat(p, 'だでした')]
+};
+/* ── 단계 · 걸음 ── */
+const STAGES = [['말의 기초', '위치·지시어·호칭·숫자·날짜·세는 말'], ['명사·형용사', '명사·い형용사·な형용사 활용'], ['동사 활용', '그룹 가르기 · ます·ない·て·た형'],
+  ['ます형에 붙이기', 'たい · に行く · ながら · すぎる · 方'], ['て형에 붙이기', 'ています · てください · てもいい · てしまう …'], ['ない형·た형에 붙이기', 'ないで · なければ · ほうがいい · たことがある …'], ['한 걸음 더 (N4)', '가능형 · 의지형 · ば · 주고받기']];
+const S = [
+  /* ① 말의 기초 */
+  { st: 0, t: '위치를 나타내는 말', s: '「~의 위·아래·앞」 — 명사 + の + 위치 + に', type: 'tbl',
+    rule: ['<span class="jp">명사 + <b>の</b> + 위치 + <b>に</b> + あります·います</span>', '<i>사람·동물은</i> います <i>/ 물건·건물은</i> あります'],
+    rows: [['{上|うえ}', 'うえ', '위'], ['{下|した}', 'した', '아래'], ['{前|まえ}', 'まえ', '앞'], ['{後|うし}ろ', 'うしろ', '뒤'], ['{右|みぎ}', 'みぎ', '오른쪽'], ['{左|ひだり}', 'ひだり', '왼쪽'],
+      ['{中|なか}', 'なか', '안·속'], ['{外|そと}', 'そと', '밖'], ['{横|よこ}', 'よこ', '옆 (그냥 옆)'], ['{隣|となり}', 'となり', '옆 (나란히 있는 같은 종류)'], ['{近|ちか}く', 'ちかく', '근처'], ['{間|あいだ}', 'あいだ', '사이']],
+    ex: [['{駅|えき}の{前|まえ}にコンビニがあります。', '역 앞에 편의점이 있습니다.'], ['{猫|ねこ}は{机|つくえ}の{下|した}で{寝|ね}ています。', '고양이는 책상 아래에서 자고 있습니다.'], ['{銀行|ぎんこう}は{郵便局|ゆうびんきょく}と{本屋|ほんや}の{間|あいだ}です。', '은행은 우체국과 서점 사이입니다.']],
+    tip: '<b>横</b>와 <b>隣</b>는 둘 다 「옆」이지만, 집과 집·사람과 사람처럼 같은 종류가 나란히 있으면 <span class="jp">隣</span>(옆집 <span class="jp">隣の家</span>, 옆자리 <span class="jp">隣の席</span>)를 씁니다.' },
+  { st: 0, t: '이것·그것·저것 (こそあど)', s: 'こ = 내 쪽 · そ = 상대 쪽 · あ = 둘 다 먼 곳 · ど = 질문', type: 'tbl',
+    rule: ['<b>こ</b> <i>말하는 사람 가까이</i> · <b>そ</b> <i>듣는 사람 가까이</i>', '<b>あ</b> <i>둘 다에게서 먼 곳</i> · <b>ど</b> <i>어느 것? (질문)</i>'],
+    grid: [['물건', 'これ', 'それ', 'あれ', 'どれ'], ['명사 앞', 'この', 'その', 'あの', 'どの'], ['장소', 'ここ', 'そこ', 'あそこ', 'どこ'], ['방향·정중', 'こちら', 'そちら', 'あちら', 'どちら'], ['모양', 'こんな', 'そんな', 'あんな', 'どんな']],
+    rows: [['これ', 'これ', '이것'], ['それ', 'それ', '그것'], ['あれ', 'あれ', '저것'], ['どれ', 'どれ', '어느 것'], ['この', 'この', '이 (+명사)'], ['その', 'その', '그 (+명사)'], ['あの', 'あの', '저 (+명사)'], ['どの', 'どの', '어느 (+명사)'],
+      ['ここ', 'ここ', '여기'], ['そこ', 'そこ', '거기'], ['あそこ', 'あそこ', '저기'], ['どこ', 'どこ', '어디'], ['こちら', 'こちら', '이쪽·이분'], ['どちら', 'どちら', '어느 쪽·어느 분'], ['こんな', 'こんな', '이런'], ['どんな', 'どんな', '어떤']],
+    ex: [['それは{何|なん}ですか。', '그건 뭐예요?'], ['あの{人|ひと}は{誰|だれ}ですか。', '저 사람은 누구예요?'], ['トイレはどこですか。', '화장실은 어디예요?']],
+    tip: '장소의 「저기」만 모양이 달라요 — <span class="jp">あ<b>そ</b>こ</span> (あこ ✗). 그리고 これ·それ 뒤에는 바로 명사가 못 와요: <span class="jp">これ本</span> ✗ → <span class="jp">この本</span> ○' },
+  { st: 0, t: '나·너·그 — 사람 부르기', s: '「あなた」는 거의 안 씀 · 이름 + さん 이 기본', type: 'tbl', q: 'mean',
+    rule: ['상대는 <b>이름 + さん</b>으로 부르는 게 기본', '<i>자기 이름에는</i> さん<i>을 붙이지 않아요</i>'],
+    rows: [['わたし', 'わたし', '나·저 — 남녀 모두, 가장 무난'], ['わたくし', 'わたくし', '저 — 면접·회사처럼 아주 정중한 자리'], ['ぼく', 'ぼく', '나 — 남자, 부드러운 말'], ['おれ', 'おれ', '나 — 남자, 친한 사이의 거친 말'],
+      ['あなた', 'あなた', '당신 — 실제로는 잘 안 씀'], ['{彼|かれ}', 'かれ', '그 — 「남자친구」라는 뜻도'], ['{彼女|かのじょ}', 'かのじょ', '그녀 — 「여자친구」라는 뜻도'], ['〜さん', 'さん', '~씨 — 가장 무난한 호칭'],
+      ['〜くん', 'くん', '~군 — 남자아이·후배'], ['〜ちゃん', 'ちゃん', '~짱 — 아이·아주 친한 사이'], ['〜{様|さま}', 'さま', '~님 — 손님·편지'], ['{先生|せんせい}', 'せんせい', '선생님 — 교사·의사에게도']],
+    ex: [['{田中|たなか}さんは{会社員|かいしゃいん}です。', '다나카 씨는 회사원입니다.'], ['ぼくの{名前|なまえ}はミンホです。', '내 이름은 민호야.'], ['こちらは{山田|やまだ}{先生|せんせい}です。', '이분은 야마다 선생님입니다.']],
+    tip: '한국어 「애인」은 일본어로 <span class="jp">{恋人|こいびと}</span>예요. <span class="jp">{愛人|あいじん}</span>은 「내연 관계의 상대」라는 뜻이라 쓰면 큰 오해를 받아요.' },
+  { st: 0, t: '숫자 읽기 — 함정만 모아서', s: '4·7·9 두 가지 읽기 · 300·600·800·3000·8000 소리 변화', type: 'tbl',
+    rule: ['4 = <b>よん</b> · 7 = <b>なな</b> · 9 = <b>きゅう</b> <i>(보통 읽기)</i>', 'ひゃく → <b>びゃく·ぴゃく</b> · せん → <b>ぜん</b> <i>(3·6·8 뒤)</i>'],
+    rows: [['4', 'よん、し', '넷 — 보통 よん'], ['7', 'なな、しち', '일곱 — 보통 なな'], ['9', 'きゅう、く', '아홉 — 보통 きゅう'], ['0', 'ゼロ、れい', '영'], ['300', 'さんびゃく', '삼백', ['さんひゃく', 'さんぴゃく', 'みっひゃく']],
+      ['600', 'ろっぴゃく', '육백', ['ろくひゃく', 'ろくびゃく', 'ろっひゃく']], ['800', 'はっぴゃく', '팔백', ['はちひゃく', 'はちびゃく', 'はっひゃく']], ['3000', 'さんぜん', '삼천', ['さんせん', 'さんちぇん', 'みっせん']],
+      ['8000', 'はっせん', '팔천', ['はちせん', 'はちぜん', 'はっぜん']], ['1000', 'せん', '천 (いっせん 아님)', ['いっせん', 'いちせん', 'ひとせん']], ['10000', 'いちまん', '만 (いち를 붙임)', ['まん', 'いっまん', 'じゅうせん']], ['1500', 'せんごひゃく', '천오백', ['いちせんごひゃく', 'せんごびゃく', 'せんごぴゃく']]],
+    ex: [['{電話番号|でんわばんごう}は{何番|なんばん}ですか。', '전화번호는 몇 번이에요?'], ['このかさは{八百円|はっぴゃくえん}です。', '이 우산은 800엔입니다.'], ['{全部|ぜんぶ}で{四千|よんせん}{三百|さんびゃく}{円|えん}です。', '전부 4,300엔입니다.']],
+    tip: '전화번호는 한 자씩 읽고 「-」는 <span class="jp">の</span>로 이어요. 0은 <span class="jp">ゼロ</span>나 <span class="jp">れい</span>.' },
+  { st: 0, t: '날짜·시각 — 틀리기 쉬운 것', s: '1~10일·14일·20일·24일은 특별한 읽기', type: 'tbl',
+    rule: ['1일 <b>ついたち</b> · 20일 <b>はつか</b> · 14·24일 <b>…よっか</b>', '4시 <b>よじ</b> · 7시 <b>しちじ</b> · 9시 <b>くじ</b> · 10분 <b>じゅっぷん</b>'],
+    rows: [['1日', 'ついたち', '1일'], ['2日', 'ふつか', '2일'], ['3日', 'みっか', '3일'], ['4日', 'よっか', '4일'], ['5日', 'いつか', '5일'], ['6日', 'むいか', '6일'], ['7日', 'なのか', '7일'], ['8日', 'ようか', '8일'],
+      ['9日', 'ここのか', '9일'], ['10日', 'とおか', '10일'], ['14日', 'じゅうよっか', '14일'], ['20日', 'はつか', '20일'], ['24日', 'にじゅうよっか', '24일'], ['4月', 'しがつ', '4월'], ['7月', 'しちがつ', '7월'], ['9月', 'くがつ', '9월'],
+      ['4時', 'よじ', '4시'], ['7時', 'しちじ', '7시'], ['9時', 'くじ', '9시'], ['1分', 'いっぷん', '1분'], ['3分', 'さんぷん', '3분'], ['6分', 'ろっぷん', '6분'], ['10分', 'じゅっぷん', '10분']],
+    ex: [['{誕生日|たんじょうび}は{三月|さんがつ}{二十日|はつか}です。', '생일은 3월 20일입니다.'], ['{会議|かいぎ}は{九時|くじ}{半|はん}からです。', '회의는 9시 반부터입니다.'], ['{毎月|まいつき}{一日|ついたち}に{家賃|やちん}を{払|はら}います。', '매달 1일에 월세를 냅니다.']],
+    tip: '「하루」라는 뜻일 때 1日은 <span class="jp">いちにち</span>(하루 종일 <span class="jp">{一日中|いちにちじゅう}</span>), 날짜 「1일」이면 <span class="jp">ついたち</span>예요.' },
+  { st: 0, t: '세는 말 (조수사)', s: '물건 ~つ · 사람 ~人 · 긴 것 ~本 · 작은 동물 ~匹 · 얇은 것 ~枚', type: 'tbl',
+    rule: ['1·6·8·10 + ほん·ひき·かい → <b>っ</b>이 들어가고 소리가 바뀜', '<span class="jp">いっぽん · さん<b>ぼ</b>ん · ろっぽん</span>'],
+    rows: [['一つ', 'ひとつ', '한 개'], ['二つ', 'ふたつ', '두 개'], ['三つ', 'みっつ', '세 개'], ['四つ', 'よっつ', '네 개'], ['五つ', 'いつつ', '다섯 개'], ['六つ', 'むっつ', '여섯 개'], ['七つ', 'ななつ', '일곱 개'], ['八つ', 'やっつ', '여덟 개'],
+      ['九つ', 'ここのつ', '아홉 개'], ['十', 'とお', '열 개'], ['一人', 'ひとり', '한 명'], ['二人', 'ふたり', '두 명'], ['四人', 'よにん', '네 명'], ['一本', 'いっぽん', '(병·펜) 하나'], ['三本', 'さんぼん', '(병·펜) 셋'], ['六本', 'ろっぽん', '(병·펜) 여섯'],
+      ['一匹', 'いっぴき', '(작은 동물) 한 마리'], ['三匹', 'さんびき', '(작은 동물) 세 마리'], ['一枚', 'いちまい', '(종이·셔츠) 한 장'], ['一冊', 'いっさつ', '(책) 한 권'], ['一台', 'いちだい', '(차·기계) 한 대'], ['一回', 'いっかい', '한 번'], ['一杯', 'いっぱい', '한 잔']],
+    ex: [['りんごを{三|みっ}つください。', '사과 세 개 주세요.'], ['{家族|かぞく}は{四人|よにん}です。', '가족은 네 명입니다.'], ['ビールを{二本|にほん}{買|か}いました。', '맥주를 두 병 샀습니다.']],
+    tip: '사람은 1·2만 특별해요 — <span class="jp">ひとり · ふたり</span>, 3부터는 <span class="jp">さんにん</span>. 4명은 <span class="jp">よにん</span>(よんにん ✗).' },
+  { st: 0, t: '때를 나타내는 말', s: '어제·오늘·내일 / 지난주·이번 주·다음 주 …', type: 'tbl',
+    rule: ['지난 <b>先</b>(せん) · 이번 <b>今</b>(こん) · 다음 <b>来</b>(らい)', '<i>단, 해는 다름:</i> 작년 <b>去年</b> · 올해 <b>今年</b>(ことし) · 내년 <b>来年</b>'],
+    rows: [['おととい', 'おととい', '그저께'], ['{昨日|きのう}', 'きのう', '어제'], ['{今日|きょう}', 'きょう', '오늘'], ['{明日|あした}', 'あした', '내일'], ['あさって', 'あさって', '모레'],
+      ['{先週|せんしゅう}', 'せんしゅう', '지난주'], ['{今週|こんしゅう}', 'こんしゅう', '이번 주'], ['{来週|らいしゅう}', 'らいしゅう', '다음 주'], ['{先月|せんげつ}', 'せんげつ', '지난달'], ['{今月|こんげつ}', 'こんげつ', '이번 달'], ['{来月|らいげつ}', 'らいげつ', '다음 달'],
+      ['{去年|きょねん}', 'きょねん', '작년'], ['{今年|ことし}', 'ことし', '올해'], ['{来年|らいねん}', 'らいねん', '내년'], ['{毎日|まいにち}', 'まいにち', '매일'], ['{毎週|まいしゅう}', 'まいしゅう', '매주'], ['{毎月|まいつき}', 'まいつき', '매달'],
+      ['{午前|ごぜん}', 'ごぜん', '오전'], ['{午後|ごご}', 'ごご', '오후'], ['{週末|しゅうまつ}', 'しゅうまつ', '주말'], ['{今朝|けさ}', 'けさ', '오늘 아침'], ['{今晩|こんばん}', 'こんばん', '오늘 밤']],
+    ex: [['{来週|らいしゅう}の{土曜日|どようび}に{会|あ}いましょう。', '다음 주 토요일에 만납시다.'], ['{去年|きょねん}{日本|にほん}へ{行|い}きました。', '작년에 일본에 갔습니다.'], ['{今朝|けさ}は{寒|さむ}かったです。', '오늘 아침은 추웠습니다.']],
+    tip: '<span class="jp">昨日·今日·明日·今年·今朝</span>는 한자를 하나씩 읽지 않는 특별한 읽기예요. 단어째로 외우세요.' },
+  /* ② 명사·형용사 */
+  { st: 1, t: '명사 + です (4가지)', s: '~입니다 · ~가 아닙니다 · ~였습니다 · ~가 아니었습니다', type: 'nn', cols: ['nDesu', 'nJa', 'nDeshita', 'nJade'],
+    rule: ['명사 + <b>です</b> / <b>じゃありません</b>', '명사 + <b>でした</b> / <b>じゃありませんでした</b>'],
+    ex: [['{私|わたし}は{学生|がくせい}じゃありません。{会社員|かいしゃいん}です。', '저는 학생이 아닙니다. 회사원입니다.'], ['{昨日|きのう}は{雨|あめ}でした。', '어제는 비였습니다(비가 왔습니다).'], ['{先週|せんしゅう}は{休|やす}みじゃありませんでした。', '지난주는 쉬는 날이 아니었습니다.']],
+    tip: '<span class="jp">じゃありません</span> 대신 <span class="jp">じゃないです</span>도 같은 뜻(조금 더 회화체). 글에서는 <span class="jp">ではありません</span>. 반말은 <span class="jp">学生だ · 学生じゃない · 学生だった · 学生じゃなかった</span>.' },
+  { st: 1, t: 'い형용사 4가지 (반말)', s: '~다 · ~지 않다 · ~었다 · ~지 않았다', type: 'ai', cols: ['aDict', 'aNeg', 'aPast', 'aPastneg'],
+    rule: ['<span class="jp">〜<b>い</b> → 〜<b>くない</b></span> <i>(부정)</i>', '<span class="jp">〜<b>い</b> → 〜<b>かった</b> · 〜<b>くなかった</b></span> <i>(과거)</i>'],
+    ex: [['この{店|みせ}のラーメンは{高|たか}くない。', '이 가게 라멘은 비싸지 않다.'], ['{昨日|きのう}は{本当|ほんとう}に{暑|あつ}かった。', '어제는 정말 더웠다.'], ['{天気|てんき}がよくなかった。', '날씨가 좋지 않았다.']],
+    tip: '<b>いい(좋다)만 예외</b> — 활용할 때는 <span class="jp">よい</span>로 바뀌어요: <span class="jp">よくない · よかった</span> (いくない ✗). <span class="jp">かっこいい → かっこよかった</span>도 같아요.' },
+  { st: 1, t: 'い형용사 정중하게', s: '반말 + です 만 붙이면 끝', type: 'ai', cols: ['aDesu', 'aNegD', 'aPastD', 'aPastnegD'],
+    rule: ['<span class="jp">高い<b>です</b> · 高くない<b>です</b></span>', '<span class="jp">高かった<b>です</b> · 高くなかった<b>です</b></span>'],
+    ex: [['{日本語|にほんご}は{難|むずか}しいですが、{楽|たの}しいです。', '일본어는 어렵지만 즐겁습니다.'], ['{旅行|りょこう}はとても{楽|たの}しかったです。', '여행은 아주 즐거웠습니다.'], ['この{部屋|へや}は{広|ひろ}くないです。', '이 방은 넓지 않습니다.']],
+    tip: '<span class="jp">高いでした</span>는 틀려요! 과거는 형용사가 바뀌고(<span class="jp">高かった</span>) 뒤에 です만 붙여요. 부정은 <span class="jp">高くありません</span>도 됩니다.' },
+  { st: 1, t: 'い형용사 꾸미기·잇기', s: '명사 앞은 그대로 · ~くて (~고) · ~くなる (~게 되다)', type: 'ai', cols: ['aTe', 'aNaru'],
+    rule: ['명사 앞: <span class="jp">高い + 本</span> <i>(바뀌지 않음)</i>', '<span class="jp">〜い → 〜<b>くて</b></span> <i>~고·~어서</i> · <span class="jp">〜い → 〜<b>くなる</b></span> <i>~게 되다</i>'],
+    ex: [['{新|あたら}しいかばんを{買|か}いました。', '새 가방을 샀습니다.'], ['この{町|まち}は{古|ふる}くて{静|しず}かです。', '이 동네는 오래되고 조용합니다.'], ['{日|ひ}が{長|なが}くなりました。', '해가 길어졌습니다.']],
+    tip: '<span class="jp">いい → よくて · よくなる</span>. 「맛있고 싸다」처럼 두 개를 이을 때 앞의 형용사만 くて로 바꿔요.' },
+  { st: 1, t: 'な형용사 4가지 (반말)', s: '~だ · ~じゃない · ~だった · ~じゃなかった', type: 'an', cols: ['aDict', 'aNeg', 'aPast', 'aPastneg'],
+    rule: ['<span class="jp">静か<b>だ</b> → 静か<b>じゃない</b></span>', '<span class="jp">静か<b>だった</b> · 静か<b>じゃなかった</b></span> <i>— 명사와 같은 모양</i>'],
+    ex: [['{私|わたし}の{町|まち}は{静|しず}かだ。', '우리 동네는 조용하다.'], ['{昔|むかし}は{野菜|やさい}が{嫌|きら}いだった。', '예전에는 채소를 싫어했다.'], ['この{道|みち}は{便利|べんり}じゃない。', '이 길은 편리하지 않다.']],
+    tip: '<b>きれい·きらい는 い로 끝나도 な형용사!</b> <span class="jp">きれくない ✗ → きれいじゃない ○</span>. 「좋아하다·싫어하다·잘하다」(<span class="jp">好き·嫌い·上手</span>)는 앞에 を가 아니라 <b>が</b>.' },
+  { st: 1, t: 'な형용사 정중하게', s: '~です · ~じゃないです · ~でした · ~じゃなかったです', type: 'an', cols: ['aDesu', 'aNegD', 'aPastD', 'aPastnegD'],
+    rule: ['<span class="jp">静か<b>です</b> · 静か<b>じゃないです</b></span>', '<span class="jp">静か<b>でした</b> · 静か<b>じゃなかったです</b></span>'],
+    ex: [['{田中|たなか}さんは{歌|うた}が{上手|じょうず}です。', '다나카 씨는 노래를 잘합니다.'], ['{試験|しけん}は{簡単|かんたん}じゃなかったです。', '시험은 간단하지 않았습니다.'], ['{昨日|きのう}は{暇|ひま}でした。', '어제는 한가했습니다.']],
+    tip: 'い형용사와 반대로 な형용사 과거 정중은 <span class="jp">でした</span>예요: <span class="jp">静かでした ○</span>. 부정은 <span class="jp">じゃありません</span>도 됩니다.' },
+  { st: 1, t: 'な형용사 꾸미기·잇기', s: '명사 앞 ~な · ~で (~고) · ~になる (~게 되다)', type: 'an', cols: ['aAttr', 'aTe', 'aNaru'],
+    rule: ['명사 앞: <span class="jp">静か<b>な</b> + 部屋</span>', '<span class="jp">静か<b>で</b></span> <i>~고·~어서</i> · <span class="jp">静か<b>になる</b></span> <i>~게 되다</i>'],
+    ex: [['ここは{有名|ゆうめい}な{店|みせ}です。', '여기는 유명한 가게입니다.'], ['この{駅|えき}は{便利|べんり}で{新|あたら}しいです。', '이 역은 편리하고 새롭습니다.'], ['{部屋|へや}がきれいになりました。', '방이 깨끗해졌습니다.']],
+    tip: '「な」형용사라는 이름이 바로 여기서 왔어요 — 명사 앞에 <b>な</b>가 붙으니까요.' },
+  /* ③ 동사 활용 */
+  { st: 2, t: '동사 그룹 가르기', s: '활용의 출발점 — 3그룹 → 2그룹 → 나머지 1그룹 순서로 가르기', type: 'grp',
+    rule: ['<b>3그룹</b>: <span class="jp">する · くる</span> 딱 두 개 (<span class="jp">勉強する</span>처럼 ~する 포함)', '<b>2그룹</b>: <span class="jp">る</span>로 끝나고 바로 앞이 <b>い단·え단</b> (<span class="jp">み<b>る</b> · たべ<b>る</b></span>)', '<b>1그룹</b>: 나머지 전부 (<span class="jp">う·つ·る·ぬ·む·ぶ·く·ぐ·す</span>로 끝남)'],
+    ex: [['{毎朝|まいあさ}{七時|しちじ}に{起|お}きます。', '매일 아침 7시에 일어납니다. (起きる — 2그룹)'], ['{六時|ろくじ}に{家|いえ}へ{帰|かえ}ります。', '6시에 집에 돌아갑니다. (帰る — 예외 1그룹)'], ['{週末|しゅうまつ}は{友|とも}だちが{来|き}ます。', '주말에는 친구가 옵니다. (来る — 3그룹)']],
+    tip: '<b>예외 1그룹</b>: 모양은 2그룹인데 1그룹으로 활용 — <span class="jp">帰る·入る·走る·知る·切る·要る·減る·しゃべる</span>. 같은 「きる」라도 <span class="jp">着る</span>(입다)는 2그룹 → <span class="jp">着ます</span>, <span class="jp">切る</span>(자르다)는 1그룹 → <span class="jp">切ります</span>.' },
+  { st: 2, t: 'ます형 (~합니다)', s: '정중하게 말하는 기본형', type: 'v', cols: ['masu'],
+    rule: ['1그룹: 끝 글자 <b>う단 → い단</b> + ます <span class="jp">(か<b>く</b> → か<b>き</b>ます)</span>', '2그룹: <b>る</b>를 떼고 + ます <span class="jp">(たべ<b>る</b> → たべます)</span>', '3그룹: <span class="jp">する → <b>します</b> · くる → <b>きます</b></span>'],
+    ex: [['{毎日|まいにち}{日本語|にほんご}の{新聞|しんぶん}を{読|よ}みます。', '매일 일본어 신문을 읽습니다.'], ['{夜|よる}{十一時|じゅういちじ}に{寝|ね}ます。', '밤 11시에 잡니다.'], ['{明日|あした}、{図書館|としょかん}で{勉強|べんきょう}します。', '내일 도서관에서 공부합니다.']],
+    tip: '「ます형」이라고 하면 보통 <span class="jp">ます</span> 바로 앞 부분(<span class="jp">かき</span>·<span class="jp">たべ</span>)을 말해요. 뒤의 ④단계 문형은 모두 여기에 붙어요.' },
+  { st: 2, t: 'ます의 친구들', s: 'ません · ました · ませんでした · ましょう', type: 'v', cols: ['masu', 'masen', 'mashita', 'masendeshita', 'mashou'],
+    rule: ['<span class="jp">ます → <b>ません</b></span> <i>안 합니다</i> · <span class="jp"><b>ました</b></span> <i>했습니다</i>', '<span class="jp"><b>ませんでした</b></span> <i>안 했습니다</i> · <span class="jp"><b>ましょう</b></span> <i>합시다</i>'],
+    ex: [['{今日|きょう}はコーヒーを{飲|の}みません。', '오늘은 커피를 마시지 않습니다.'], ['{昨日|きのう}は{何|なに}も{食|た}べませんでした。', '어제는 아무것도 먹지 않았습니다.'], ['{一緒|いっしょ}に{帰|かえ}りましょう。', '같이 돌아갑시다.']],
+    tip: '그룹과 상관없이 <span class="jp">ます</span> 부분만 바꾸면 돼요. 권유할 때는 <span class="jp">〜ませんか</span>(~하지 않을래요?)도 많이 써요.' },
+  { st: 2, t: 'ない형 (~하지 않는다)', s: '반말 부정 · 뒤의 ⑥단계 문형의 바탕', type: 'v', cols: ['nai', 'nakatta'],
+    rule: ['1그룹: <b>う단 → あ단</b> + ない <span class="jp">(か<b>く</b> → か<b>か</b>ない)</span> · <span class="jp">う</span>로 끝나면 <b>わ</b> <span class="jp">(か<b>う</b> → か<b>わ</b>ない)</span>', '2그룹: <b>る</b> 떼고 + ない · 3그룹: <span class="jp"><b>しない · こない</b></span>', '과거: <span class="jp">ない → <b>なかった</b></span>'],
+    ex: [['{私|わたし}はたばこを{吸|す}わない。', '나는 담배를 피우지 않는다.'], ['{彼|かれ}は{今日|きょう}{来|こ}ない。', '그는 오늘 오지 않는다.'], ['{昨日|きのう}はテレビを{見|み}なかった。', '어제는 TV를 보지 않았다.']],
+    tip: '<span class="jp">くる</span>의 ない형은 <span class="jp">こない</span>(きない ✗). <span class="jp">ある</span>(있다)의 부정은 그냥 <span class="jp">ない</span>예요.' },
+  { st: 2, t: 'て형 (~하고·~해서)', s: '가장 많이 쓰고 가장 많이 틀리는 활용', type: 'v', cols: ['te'],
+    rule: ['1그룹 끝 글자 → <span class="jp">う·つ·る → <b>って</b> · ぬ·む·ぶ → <b>んで</b></span>', '<span class="jp">く → <b>いて</b> · ぐ → <b>いで</b> · す → <b>して</b></span>', '2그룹: <span class="jp">る → <b>て</b></span> · 3그룹: <span class="jp"><b>して · きて</b></span> · ★ <span class="jp">行く → <b>行って</b></span>'],
+    ex: [['{手|て}を{洗|あら}って、ご{飯|はん}を{食|た}べます。', '손을 씻고 밥을 먹습니다.'], ['{駅|えき}まで{歩|ある}いて{行|い}きます。', '역까지 걸어서 갑니다.'], ['{本|ほん}を{読|よ}んで、{寝|ね}ました。', '책을 읽고 잤습니다.']],
+    tip: '외우는 요령: <b>「うつる → って」「ぬむぶ → んで」「く → いて」「ぐ → いで」「す → して」</b>를 노래처럼 반복. 예외는 <span class="jp">行く → 行って</span> 하나뿐 (行いて ✗).' },
+  { st: 2, t: 'た형 (~했다)', s: 'て형에서 て → た, で → だ 만 바꾸면 끝', type: 'v', cols: ['ta'],
+    rule: ['<span class="jp">〜<b>て</b> → 〜<b>た</b> · 〜<b>で</b> → 〜<b>だ</b></span>', '<span class="jp">書いて → 書い<b>た</b> · 読んで → 読ん<b>だ</b> · 行って → 行っ<b>た</b></span>'],
+    ex: [['{昨日|きのう}、{友|とも}だちに{会|あ}った。', '어제 친구를 만났다.'], ['{宿題|しゅくだい}はもう{出|だ}した。', '숙제는 벌써 냈다.'], ['{先週|せんしゅう}、{海|うみ}で{泳|およ}いだ。', '지난주 바다에서 헤엄쳤다.']],
+    tip: '「~를 만나다」는 <span class="jp">〜<b>に</b>会う</span> (を ✗). て형을 확실히 하면 た형은 저절로 됩니다.' },
+  /* ④ ます형에 붙이기 */
+  { st: 3, t: '~たい (~하고 싶다)', s: 'ます형 + たい — い형용사처럼 활용', type: 'v', cols: ['tai', 'takunai', 'takatta'],
+    rule: ['<span class="jp">のみ<s>ます</s> → のみ<b>たい</b></span>', '<span class="jp">たい → <b>たくない</b> · <b>たかった</b> · たいです</span> <i>(い형용사와 같음)</i>'],
+    ex: [['{冷|つめ}たい{水|みず}が{飲|の}みたいです。', '차가운 물을 마시고 싶습니다.'], ['{今日|きょう}はどこにも{行|い}きたくないです。', '오늘은 아무 데도 가고 싶지 않습니다.'], ['{子|こ}どものころ、{先生|せんせい}になりたかったです。', '어릴 때 선생님이 되고 싶었습니다.']],
+    tip: '「~을 하고 싶다」의 「을」은 <span class="jp">を</span>도 <span class="jp">が</span>도 돼요. 다른 사람의 바람은 <span class="jp">〜たがっています</span>.' },
+  { st: 3, t: '~に行く (~하러 가다)', s: '목적 — ます형 + に + 行く·来る·帰る', type: 'v', cols: ['niiku', 'nikuru'],
+    rule: ['장소 <b>へ</b> + <span class="jp">ます형 + <b>に</b> + 行きます</span>', '<span class="jp">買い<b>に</b>行く</span> <i>사러 가다</i> · <span class="jp">遊び<b>に</b>来る</span> <i>놀러 오다</i>'],
+    ex: [['デパートへ{服|ふく}を{買|か}いに{行|い}きます。', '백화점에 옷을 사러 갑니다.'], ['{日本|にほん}へ{何|なに}をしに{来|き}ましたか。', '일본에 무엇을 하러 왔습니까?'], ['{昼|ひる}ご{飯|はん}を{食|た}べに{帰|かえ}ります。', '점심을 먹으러 집에 갑니다.']],
+    tip: '<span class="jp">勉強する</span>처럼 する 동사는 <span class="jp">勉強<b>に</b>行く</span>(명사 + に)로도 많이 써요.' },
+  { st: 3, t: '~ながら (~하면서)', s: '두 가지를 동시에 — 뒤쪽이 중심 동작', type: 'v', cols: ['nagara'],
+    rule: ['<span class="jp">ます형 + <b>ながら</b></span>', '<span class="jp">聞き<b>ながら</b>走る</span> <i>들으면서 달리다 (중심은 「달리다」)</i>'],
+    ex: [['{音楽|おんがく}を{聞|き}きながら{走|はし}ります。', '음악을 들으면서 달립니다.'], ['{歩|ある}きながらスマホを{見|み}ないでください。', '걸으면서 스마트폰을 보지 마세요.'], ['コーヒーを{飲|の}みながら{話|はな}しましょう。', '커피를 마시면서 이야기합시다.']],
+    tip: '같은 사람이 두 동작을 할 때만 써요. 「내가 요리하는 동안 동생은 TV를 봤다」처럼 사람이 다르면 <span class="jp">〜間に</span>.' },
+  { st: 3, t: '~すぎる · ~やすい · ~にくい', s: '너무 ~하다 · ~하기 쉽다 · ~하기 어렵다', type: 'v', cols: ['sugiru', 'yasui', 'nikui'],
+    rule: ['<span class="jp">ます형 + <b>すぎる</b></span> <i>(2그룹 동사처럼 활용: すぎました)</i>', '<span class="jp">ます형 + <b>やすい</b> / <b>にくい</b></span> <i>(い형용사처럼 활용)</i>'],
+    ex: [['{昨日|きのう}は{食|た}べすぎました。', '어제는 너무 많이 먹었습니다.'], ['このペンは{書|か}きやすいです。', '이 펜은 쓰기 편합니다.'], ['この{薬|くすり}は{苦|にが}くて{飲|の}みにくいです。', '이 약은 써서 먹기 힘듭니다.']],
+    tip: '형용사에도 붙어요: <span class="jp">高<s>い</s> → 高<b>すぎる</b></span>(너무 비싸다), <span class="jp">静か → 静か<b>すぎる</b></span>.' },
+  { st: 3, t: '~方 (~하는 법)', s: 'ます형 + 方(かた) — 「방법」을 나타내는 명사', type: 'v', cols: ['kata'],
+    rule: ['<span class="jp">ます형 + <b>方</b>(かた)</span>', '<span class="jp">読み<b>方</b></span> <i>읽는 법</i> · <span class="jp">作り<b>方</b></span> <i>만드는 법</i>'],
+    ex: [['この{漢字|かんじ}の{読|よ}み{方|かた}を{教|おし}えてください。', '이 한자 읽는 법을 가르쳐 주세요.'], ['カレーの{作|つく}り{方|かた}は{簡単|かんたん}です。', '카레 만드는 법은 간단합니다.'], ['{駅|えき}への{行|い}き{方|かた}がわかりません。', '역에 가는 법을 모르겠습니다.']],
+    tip: '같은 한자라도 「~하는 쪽이 낫다」의 <span class="jp">〜の<b>方</b>が</span>는 <b>ほう</b>라고 읽어요. 「~하는 법」만 <b>かた</b>.' },
+  /* ⑤ て형에 붙이기 */
+  { st: 4, t: '~ています', s: '① 지금 하는 중 ② 결과가 이어지는 상태', type: 'v', cols: ['teiru'],
+    rule: ['<span class="jp">て형 + <b>います</b></span>', '<span class="jp">食べて<b>います</b></span> <i>먹고 있습니다</i> · <span class="jp">結婚して<b>います</b></span> <i>결혼한 상태입니다</i>'],
+    ex: [['{今|いま}、{雨|あめ}が{降|ふ}っています。', '지금 비가 오고 있습니다.'], ['{兄|あに}は{銀行|ぎんこう}で{働|はたら}いています。', '형은 은행에서 일하고 있습니다.'], ['{窓|まど}が{開|あ}いています。', '창문이 열려 있습니다.']],
+    tip: '<span class="jp">知る</span>는 「알고 있다」가 <span class="jp">知っています</span>, 「모른다」는 <span class="jp">知りません</span>(知っていません ✗). 회화에서는 い를 빼고 <span class="jp">食べてる</span>.' },
+  { st: 4, t: '~てください (~해 주세요)', s: '부탁·지시의 기본', type: 'v', cols: ['tekudasai'],
+    rule: ['<span class="jp">て형 + <b>ください</b></span>', '<i>더 공손하게:</i> <span class="jp">〜て<b>いただけませんか</b></span>'],
+    ex: [['ちょっと{待|ま}ってください。', '잠깐 기다려 주세요.'], ['もう{一度|いちど}{言|い}ってください。', '한 번 더 말해 주세요.'], ['ここに{名前|なまえ}を{書|か}いてください。', '여기에 이름을 써 주세요.']],
+    tip: '<span class="jp">言う</span>(말하다)의 て형은 <span class="jp">言って</span>(いって). 친한 사이엔 <span class="jp">ください</span> 없이 <span class="jp">待って!</span>만 써도 돼요.' },
+  { st: 4, t: '~てもいい · ~てはいけない', s: '해도 된다(허가) · 하면 안 된다(금지)', type: 'v', cols: ['temoii', 'tewa'],
+    rule: ['<span class="jp">て형 + <b>もいいです</b></span> <i>~해도 됩니다</i>', '<span class="jp">て형 + <b>はいけません</b></span> <i>~하면 안 됩니다</i>'],
+    ex: [['ここで{写真|しゃしん}を{撮|と}ってもいいですか。', '여기서 사진을 찍어도 됩니까?'], ['{教室|きょうしつ}で{食|た}べてはいけません。', '교실에서 먹으면 안 됩니다.'], ['{窓|まど}を{開|あ}けてもいいですよ。', '창문을 열어도 돼요.']],
+    tip: '「해도 돼요?」에 거절할 때 <span class="jp">いいえ、〜てはいけません</span>은 너무 딱딱해요. <span class="jp">すみません、ちょっと…</span>가 자연스러워요.' },
+  { st: 4, t: '~てから · ~てみる · ~ておく', s: '하고 나서 · 해 보다 · 해 두다', type: 'v', cols: ['tekara', 'temiru', 'teoku'],
+    rule: ['<span class="jp">て형 + <b>から</b></span> <i>~하고 나서 (순서)</i>', '<span class="jp">て형 + <b>みる</b></span> <i>~해 보다</i> · <span class="jp">て형 + <b>おく</b></span> <i>(미리) ~해 두다</i>'],
+    ex: [['{宿題|しゅくだい}をしてから{遊|あそ}びます。', '숙제를 하고 나서 놉니다.'], ['この{服|ふく}を{着|き}てみてもいいですか。', '이 옷을 입어 봐도 됩니까?'], ['{旅行|りょこう}の{前|まえ}にホテルを{予約|よやく}しておきます。', '여행 전에 호텔을 예약해 둡니다.']],
+    tip: '<span class="jp">みる·おく</span>는 1·2그룹 동사처럼 활용해요: <span class="jp">みます·みた / おきます·おいた</span>. 회화에서 <span class="jp">〜ておく → 〜とく</span>(<span class="jp">やっとく</span>).' },
+  { st: 4, t: '~てしまう (~해 버리다)', s: '다 해 버림 · 아쉬움·실수', type: 'v', cols: ['teshimau', 'chau'],
+    rule: ['<span class="jp">て형 + <b>しまう</b></span> <i>(1그룹 활용: しまいました·しまった)</i>', '회화: <span class="jp">〜て<b>しまう</b> → 〜<b>ちゃう</b> · 〜で<b>しまう</b> → 〜<b>じゃう</b></span>'],
+    ex: [['{電車|でんしゃ}に{傘|かさ}を{忘|わす}れてしまいました。', '전철에 우산을 두고 내려 버렸습니다.'], ['ケーキを{全部|ぜんぶ}{食|た}べちゃった。', '케이크를 전부 먹어 버렸다.'], ['{財布|さいふ}を{落|お}としてしまいました。', '지갑을 떨어뜨려 버렸습니다.']],
+    tip: '실수·후회를 말할 때 거의 항상 붙어요. SJPT 그림 이야기(파트 7)에서 「~해 버렸습니다」로 아주 많이 써요.' },
+  /* ⑥ ない형·た형에 붙이기 */
+  { st: 5, t: '~ないでください (~하지 마세요)', s: 'ない형 + でください', type: 'v', cols: ['naide'],
+    rule: ['<span class="jp">ない형 + <b>でください</b></span>', '<span class="jp">吸わない<b>でください</b></span> <i>피우지 마세요</i>'],
+    ex: [['ここでたばこを{吸|す}わないでください。', '여기서 담배를 피우지 마세요.'], ['{心配|しんぱい}しないでください。', '걱정하지 마세요.'], ['{夜|よる}{遅|おそ}く{電話|でんわ}しないでください。', '밤늦게 전화하지 마세요.']],
+    tip: '「~해 주세요」의 반대는 て가 아니라 <b>ない + で</b>예요 (ないてください ✗).' },
+  { st: 5, t: '~なくてもいい · ~なければならない', s: '안 해도 된다 · 해야 한다', type: 'v', cols: ['nakutemo', 'nakereba'],
+    rule: ['<span class="jp">な<s>い</s> → な<b>くてもいいです</b></span> <i>안 해도 됩니다</i>', '<span class="jp">な<s>い</s> → な<b>ければなりません</b></span> <i>해야 합니다</i>'],
+    ex: [['{明日|あした}は{早|はや}く{起|お}きなくてもいいです。', '내일은 일찍 일어나지 않아도 됩니다.'], ['{薬|くすり}を{毎日|まいにち}{飲|の}まなければなりません。', '약을 매일 먹어야 합니다.'], ['{名前|なまえ}は{書|か}かなくてもいいですよ。', '이름은 안 써도 돼요.']],
+    tip: '회화에서는 줄여서 <span class="jp">〜なきゃ</span>(<span class="jp">行かなきゃ</span> 가야 해), <span class="jp">〜なくちゃ</span>.' },
+  { st: 5, t: '~たほうがいい · ~ないほうがいい', s: '하는 게 좋다 · 안 하는 게 좋다 (충고)', type: 'v', cols: ['tahou', 'naihou'],
+    rule: ['<span class="jp">た형 + <b>ほうがいいです</b></span> <i>~하는 게 좋습니다</i>', '<span class="jp">ない형 + <b>ほうがいいです</b></span> <i>~하지 않는 게 좋습니다</i>'],
+    ex: [['{早|はや}く{寝|ね}たほうがいいですよ。', '일찍 자는 게 좋아요.'], ['{無理|むり}をしないほうがいいです。', '무리하지 않는 게 좋습니다.'], ['{傘|かさ}を{持|も}って{行|い}ったほうがいいです。', '우산을 가져가는 게 좋습니다.']],
+    tip: '긍정은 <b>た형</b>(과거 모양)에 붙지만 뜻은 과거가 아니에요. 부정은 <b>ない형</b> 그대로 (なかったほうが ✗).' },
+  { st: 5, t: '~たことがある (~한 적이 있다)', s: '경험 — た형 + ことがあります', type: 'v', cols: ['takoto', 'takotonai'],
+    rule: ['<span class="jp">た형 + <b>ことがあります</b></span> <i>~한 적이 있습니다</i>', '<span class="jp">た형 + <b>ことがありません</b></span> <i>~한 적이 없습니다</i>'],
+    ex: [['{富士山|ふじさん}に{登|のぼ}ったことがあります。', '후지산에 올라간 적이 있습니다.'], ['{納豆|なっとう}を{食|た}べたことがありません。', '낫토를 먹어 본 적이 없습니다.'], ['{日本|にほん}の{映画|えいが}を{見|み}たことがありますか。', '일본 영화를 본 적이 있습니까?']],
+    tip: '<span class="jp">ことがありません</span> 대신 <span class="jp">ことがないです</span>도 같은 뜻. 「어제 먹었다」같은 한 번의 사건에는 쓰지 않아요.' },
+  { st: 5, t: '~たら (~하면) · ~たらどうですか', s: '조건·가정 / 가볍게 권하기', type: 'v', cols: ['tara', 'taradou'],
+    rule: ['<span class="jp">た형 + <b>ら</b></span> <i>~하면·~하고 나면</i>', '<span class="jp">た형 + <b>らどうですか</b></span> <i>~하는 게 어때요?</i>'],
+    ex: [['{駅|えき}に{着|つ}いたら、{電話|でんわ}してください。', '역에 도착하면 전화해 주세요.'], ['{疲|つか}れたら、{少|すこ}し{休|やす}んだらどうですか。', '피곤하면 좀 쉬는 게 어때요?'], ['{雨|あめ}が{降|ふ}ったら、{家|いえ}にいます。', '비가 오면 집에 있겠습니다.']],
+    tip: '형용사·명사도: <span class="jp">安かったら</span>(싸면), <span class="jp">暇だったら</span>(한가하면), <span class="jp">雨だったら</span>(비라면).' },
+  { st: 5, t: '~たり~たりする', s: '~하거나 ~하거나 한다 (예를 몇 개 들기)', type: 'v', cols: ['tari'],
+    rule: ['<span class="jp">た형 + <b>り</b>、た형 + <b>り</b> + する</span>', '<span class="jp">読ん<b>だり</b>、見<b>たり</b>します</span>'],
+    ex: [['{休|やす}みの{日|ひ}は{本|ほん}を{読|よ}んだり、{映画|えいが}を{見|み}たりします。', '쉬는 날에는 책을 읽거나 영화를 보거나 합니다.'], ['{旅行|りょこう}で{泳|およ}いだり、{買|か}い{物|もの}をしたりしました。', '여행에서 헤엄치기도 하고 쇼핑도 했습니다.'], ['{子|こ}どもが{行|い}ったり{来|き}たりしています。', '아이가 왔다 갔다 하고 있습니다.']],
+    tip: '마지막에 꼭 <span class="jp">する</span>를 붙여요. SJPT 파트 4 「주말에 뭐 해요?」 대답에 딱 좋은 문형.' },
+  /* ⑦ 한 걸음 더 (N4) */
+  { st: 6, t: '가능형 (~할 수 있다)', s: 'N4 핵심 — 할 수 있다·없다', type: 'v', cols: ['pot', 'potmasu'],
+    rule: ['1그룹: <b>う단 → え단</b> + る <span class="jp">(よ<b>む</b> → よ<b>め</b>る)</span>', '2그룹: <span class="jp">る → <b>られる</b></span> · 3그룹: <span class="jp">する → <b>できる</b> · くる → <b>こられる</b></span>'],
+    ex: [['{私|わたし}は{漢字|かんじ}が{少|すこ}し{読|よ}めます。', '저는 한자를 조금 읽을 수 있습니다.'], ['{納豆|なっとう}が{食|た}べられますか。', '낫토를 먹을 수 있어요?'], ['{明日|あした}は{来|こ}られません。', '내일은 올 수 없습니다.']],
+    tip: '가능형 앞에서는 を보다 <b>が</b>를 많이 써요 (<span class="jp">漢字<b>が</b>読める</span>). 회화에서 2그룹은 ら를 빼기도 해요: <span class="jp">食べれる</span> (시험에서는 <span class="jp">食べられる</span>).' },
+  { st: 6, t: '의지형 (~하자 · ~하려고)', s: '권유 반말 · 「~하려고 한다」', type: 'v', cols: ['vol', 'volto'],
+    rule: ['1그룹: <b>う단 → お단</b> + う <span class="jp">(い<b>く</b> → い<b>こ</b>う)</span> · 2그룹: <span class="jp">る → <b>よう</b></span>', '3그룹: <span class="jp"><b>しよう · こよう</b></span> · <span class="jp">의지형 + <b>と思います</b></span> <i>~하려고 합니다</i>'],
+    ex: [['{一緒|いっしょ}に{行|い}こう。', '같이 가자.'], ['{来年|らいねん}、{日本|にほん}で{働|はたら}こうと{思|おも}っています。', '내년에 일본에서 일하려고 생각하고 있습니다.'], ['{今日|きょう}は{早|はや}く{寝|ね}ようと{思|おも}います。', '오늘은 일찍 자려고 합니다.']],
+    tip: '<span class="jp">〜ましょう</span>의 반말이 의지형이에요 (<span class="jp">行きましょう = 行こう</span>).' },
+  { st: 6, t: 'ば형 (~하면)', s: '조건 — 이렇게 하면 이렇게 된다', type: 'v', cols: ['ba'],
+    rule: ['동사: <b>う단 → え단</b> + ば <span class="jp">(い<b>く</b> → い<b>け</b>ば · たべ<b>れ</b>ば)</span>', '<span class="jp">する → <b>すれば</b> · くる → <b>くれば</b></span> · い형용사: <span class="jp">〜<b>ければ</b></span> · な형용사·명사: <span class="jp">〜<b>なら</b></span>'],
+    ex: [['{安|やす}ければ{買|か}います。', '싸면 사겠습니다.'], ['{急|いそ}げば{間|ま}に{合|あ}います。', '서두르면 시간에 맞출 수 있습니다.'], ['{薬|くすり}を{飲|の}めば{治|なお}りますよ。', '약을 먹으면 나아요.']],
+    tip: '「~하면」 네 가지 — <span class="jp">ば</span>(일반 조건) · <span class="jp">と</span>(하면 반드시) · <span class="jp">たら</span>(하고 나면·가정, 가장 넓게 씀) · <span class="jp">なら</span>(~라면 화제). 헷갈리면 <span class="jp">たら</span>가 가장 안전해요.' },
+  { st: 6, t: '주고받기 — あげる·くれる·もらう', s: '누가 누구에게 주는지가 핵심', type: 'tbl', q: 'mean',
+    rule: ['나 → 남: <span class="jp"><b>あげる</b></span> · 남 → 나: <span class="jp"><b>くれる</b></span>', '나는 남에게서 받다: <span class="jp"><b>もらう</b></span> · 동작에도: <span class="jp">て형 + あげる·くれる·もらう</span>'],
+    rows: [['あげる', 'あげる', '(내가 남에게) 주다'], ['くれる', 'くれる', '(남이 나에게) 주다'], ['もらう', 'もらう', '(내가 남에게서) 받다'], ['〜てあげる', 'てあげる', '(내가 남에게) ~해 주다'],
+      ['〜てくれる', 'てくれる', '(남이 나에게) ~해 주다'], ['〜てもらう', 'てもらう', '(남이) ~해 주는 것을 받다'], ['さしあげる', 'さしあげる', '드리다 (あげる의 높임)'], ['くださる', 'くださる', '주시다 (くれる의 높임)'], ['いただく', 'いただく', '받다 (もらう의 겸손)']],
+    ex: [['{私|わたし}は{妹|いもうと}に{本|ほん}をあげました。', '나는 여동생에게 책을 주었습니다.'], ['{友|とも}だちが{私|わたし}に{花|はな}をくれました。', '친구가 나에게 꽃을 주었습니다.'], ['{先生|せんせい}に{作文|さくぶん}を{直|なお}してもらいました。', '선생님이 작문을 고쳐 주셨습니다.']],
+    tip: '<span class="jp">くれる</span>는 받는 쪽이 「나(우리 편)」일 때만. 「친구가 동생에게 줬다」도 동생이 우리 가족이면 <span class="jp">くれた</span>예요.' }
+];
+/* ── 녹음할 글 [열쇠, 음성 입력] — 예시·문제 답은 가나 그대로, 예문은 글 그대로(J_FIX) ── */
+const rubyPlain = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$1');
+const rubyKana = s => String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
+const RofV = v => conjVerb(v[0], v[1], v[2]), RofA = (a, t) => conjAdj(a[0], a[1], t), RofN = n => conjNoun(n[0], n[1]);
+function bankOf(s) { return s.type === 'v' ? VB.map(v => [v, RofV(v)]) : s.type === 'ai' ? IA.map(a => [a, RofA(a, 'i')]) : s.type === 'an' ? NA.map(a => [a, RofA(a, 'na')]) : s.type === 'nn' ? NN.map(n => [n, RofN(n)]) : []; }
+function stAll() {
+  const out = [], add = (k, t) => out.push([k, t || k]);
+  S.forEach(s => {
+    (s.rows || []).forEach(r => add(r[1]));
+    (s.grid || []).forEach(g => g.slice(1).forEach(c => add(c)));
+    (s.ex || []).forEach(e => add(rubyPlain(e[0])));
+    bankOf(s).forEach(([b, R]) => { add(b[1]); (s.cols || []).forEach(c => { const p = C[c][1](R); if (p) add(p[1]); }); });
+    if (s.type === 'grp') VB.forEach(v => add(v[1]));
+  });
+  return out;
+}
+// ==ST-END==
+
+/* ── 공통 ── */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const $ = q => document.querySelector(q);
+const store = { get() { try { return JSON.parse(localStorage.getItem('step-v1') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('step-v1', JSON.stringify(v)); } catch (e) {} } };
+const st = Object.assign({ done: {}, ruby: true, hg: false, alt: {} }, store.get());
+const save = () => store.set(st);
+const kata2hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/* 가나 → 한글 발음 (한자 앱 index.html 의 KH 와 같은 규칙, 참고용 근사치) */
+const KH = (() => {
+  const base = {あ:'아',い:'이',う:'우',え:'에',お:'오',か:'카',き:'키',く:'쿠',け:'케',こ:'코',が:'가',ぎ:'기',ぐ:'구',げ:'게',ご:'고',さ:'사',し:'시',す:'스',せ:'세',そ:'소',ざ:'자',じ:'지',ず:'즈',ぜ:'제',ぞ:'조',た:'타',ち:'치',つ:'츠',て:'테',と:'토',
+    だ:'다',ぢ:'지',づ:'즈',で:'데',ど:'도',な:'나',に:'니',ぬ:'누',ね:'네',の:'노',は:'하',ひ:'히',ふ:'후',へ:'헤',ほ:'호',ば:'바',び:'비',ぶ:'부',べ:'베',ぼ:'보',ぱ:'파',ぴ:'피',ぷ:'푸',ぺ:'페',ぽ:'포',ま:'마',み:'미',む:'무',め:'메',も:'모',
+    や:'야',ゆ:'유',よ:'요',ら:'라',り:'리',る:'루',れ:'레',ろ:'로',わ:'와',を:'오',ー:'-'};
+  const yo = {きゃ:'캬',きゅ:'큐',きょ:'쿄',ぎゃ:'갸',ぎゅ:'규',ぎょ:'교',しゃ:'샤',しゅ:'슈',しょ:'쇼',じゃ:'자',じゅ:'주',じょ:'조',ちゃ:'차',ちゅ:'추',ちょ:'초',にゃ:'냐',にゅ:'뉴',にょ:'뇨',ひゃ:'햐',ひゅ:'휴',ひょ:'효',
+    びゃ:'뱌',びゅ:'뷰',びょ:'뵤',ぴゃ:'퍄',ぴゅ:'퓨',ぴょ:'표',みゃ:'먀',みゅ:'뮤',みょ:'묘',りゃ:'랴',りゅ:'류',りょ:'료'};
+  const addJong = (s, j) => { if (!s) return s; const c = s.charCodeAt(s.length - 1); if (c < 0xAC00 || c > 0xD7A3 || (c - 0xAC00) % 28) return s; return s.slice(0, -1) + String.fromCharCode(c + j); };
+  return str => { const s = kata2hira(str); let out = '';
+    for (let i = 0; i < s.length; i++) { const two = s.substr(i, 2); if (yo[two]) { out += yo[two]; i++; continue; } const c = s[i];
+      if (c === 'ん') { out = addJong(out, 4); continue; } if (c === 'っ') { out = addJong(out, 19); continue; } out += base[c] ?? c; }
+    return out; };
+})();
+/* 한자 앱 연동: 모든 한자 → 요약(data/kidx.js) · 내 진도(한자 앱 저장소 kanji1026-v1) · 카드 열기(index.html?k=) */
+const KIDX = () => window.KIDX || {};
+const appSrs = (() => { try { return (JSON.parse(localStorage.getItem('kanji1026-v1') || '{}').srs) || {}; } catch (e) { return {}; } })();
+const LV_NAME = ['아직 안 배움', '뜻', '핵심 읽기', '단어 읽기', '듣고 알아보기', '문장에서 읽기'];
+const kLink = s => s.replace(/\p{Script=Han}/gu, c => KIDX()[c] ? `<span class="kl" data-k="${c}" tabindex="0">${c}</span>` : c);
+/* 후리가나 {漢字|かな} → <ruby> (한자마다 앱 카드로 연결) */
+const ruby = s => esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, r) => `<ruby>${kLink(k)}<rt>${r}</rt></ruby>`);
+/* 활용형 표시: [표기, 읽기] → 한자에 후리가나 + 기본형에서 바뀐 끝부분을 주황색으로 */
+function formHTML(p, base) {
+  const [w, y] = p; let n = 0; while (n < w.length && n < y.length && w[w.length - 1 - n] === y[y.length - 1 - n]) n++;
+  const kw = w.slice(0, w.length - n), ky = y.slice(0, y.length - n), ok = w.slice(w.length - n);
+  let h = 0; if (base) { const bw = base[0]; while (h < bw.length && h < w.length && bw[h] === w[h]) h++; }
+  if (base && base[0] === w) h = w.length;
+  const head = kw ? (kw === ky ? esc(kw) : `<ruby>${kLink(esc(kw))}<rt>${esc(ky)}</rt></ruby>`) : '';
+  const cut = Math.max(0, h - kw.length);
+  return head + esc(ok.slice(0, cut)) + (base && cut < ok.length ? `<b>${esc(ok.slice(cut))}</b>` : esc(ok.slice(cut)));
+}
+const hg = y => st.hg ? `<span class="hg">${esc(KH(y))}</span>` : '';
+
+/* 🔊 녹음 재생 (앱 공통 data/clips.js → data/audio/c/{id}.mp3) · 없으면 휴대폰 음성 */
+const clipOf = t => { const M = window.CLIPS && CLIPS.m; if (!M || !t) return null; return M[t] || M[t.replace(/[\s　]/g, '')] || null; };
+const AU = new Audio(); AU.preload = 'auto';
+let jaVoice = null; const pickV = () => { try { jaVoice = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+function say(t) {
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  AU.pause();
+  const id = clipOf(t);
+  const tts = () => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.9; if (jaVoice) u.voice = jaVoice; speechSynthesis.speak(u); } catch (e) {} };
+  if (!id) return tts();
+  AU.src = `data/audio/c/${id}.mp3`; AU.currentTime = 0; const p = AU.play(); if (p && p.catch) p.catch(tts);
+}
+
+/* ── 화면 ── */
+const stepNo = i => i + 1;
+function head(title, sub, right) {
+  $('#head').innerHTML = title ? `<button class="back" id="toList">◀ 걸음 목록</button><span class="right">${right || ''}</span><h1>${title}</h1>${sub ? `<div class="hs">${sub}</div>` : ''}` : `<a href="./">◀ 한자 앱으로</a><h1>차근차근공부</h1><div class="hs">한 걸음씩 — 공식 → 예시 → 예문 → 바로 풀기</div>`;
+}
+function dock(btns) { const d = $('#dock'); if (!btns) { d.hidden = true; d.innerHTML = ''; return; } d.hidden = false; d.innerHTML = btns.map(([id, lab, alt]) => `<button class="gob ${alt ? 'alt' : ''}" id="${id}">${lab}</button>`).join(''); }
+function listView() {
+  head(); dock(null);
+  const n = Object.keys(st.done).filter(k => st.done[k]).length, next = S.findIndex((_, i) => !st.done[i]);
+  let h = `<p class="lead">일본어 기초 활용을 순서대로 한 걸음씩 익혀요. 걸음마다 <b>핵심 공식</b>을 보고, 바뀌는 부분이 색으로 표시된 <b>예시</b>를 듣고, <b>예문</b>으로 확인한 뒤 <b>5문제</b>를 풀어요. 4문제 이상 맞히면 ✓.</p>
+    <div class="prog"><i style="width:${n / S.length * 100}%"></i></div><div class="qk" style="font-size:14px;color:var(--sub)">${n} / ${S.length} 걸음 완료</div>
+    ${next >= 0 ? `<p style="margin:12px 0 0"><button class="gob" style="width:100%" data-step="${next}">▶ 이어서 하기 — ${stepNo(next)}. ${esc(S[next].t)}</button></p>` : '<p class="lead">🎉 모든 걸음을 마쳤어요! 헷갈리는 걸음은 다시 풀어 보세요.</p>'}`;
+  STAGES.forEach(([t, d], si) => {
+    h += `<h3 class="stage">${'①②③④⑤⑥⑦'[si]} ${esc(t)} <small>${esc(d)}</small></h3><div class="steps">`;
+    S.forEach((s, i) => { if (s.st !== si) return; h += `<button class="sb ${st.done[i] ? 'done' : ''}" data-step="${i}"><span class="n">${st.done[i] ? '✓' : stepNo(i)}</span><span><b>${esc(s.t)}</b><small>${esc(s.s)}</small></span><span class="go">▶</span></button>`; });
+    h += '</div>';
+  });
+  h += `<p class="note">한자에 점선 밑줄이 있으면 눌러 보세요 — 한자 앱에 등록된 그 한자의 뜻·읽기·내 진도가 나오고, 「한자 카드 열기」로 앱의 카드로 바로 갈 수 있어요. 예시는 공식 설명을 위해 직접 고른 기본 낱말이고, 예문은 이 앱을 위해 새로 쓴 문장입니다.</p>`;
+  $('#main').innerHTML = h; window.scrollTo(0, 0);
+}
+let cur = 0;
+function stepView(i) {
+  cur = i; const s = S[i];
+  head(`${stepNo(i)}. ${s.t}`, s.s, `${'①②③④⑤⑥⑦'[s.st]} ${STAGES[s.st][0]}`);
+  let h = `<div class="card"><h2>📐 핵심 공식</h2><div class="rule">${s.rule.map(l => `<div class="ln">${l}</div>`).join('')}</div></div>`;
+  h += `<div class="card"><div class="opts"><button class="chip ${st.ruby ? 'on' : ''}" id="optRuby">후리가나 ${st.ruby ? '켬' : '끔'}</button><button class="chip ${st.hg ? 'on' : ''}" id="optHg">한글 발음 ${st.hg ? '켬' : '끔'}</button>${s.type === 'v' ? `<button class="chip" id="optAlt">🔀 다른 동사로</button>` : ''}</div>`;
+  h += `<h2>🔍 예시 <small style="font-weight:400;color:var(--sub);font-size:13px">줄을 누르면 소리가 나요</small></h2>${exampleHTML(s, i)}</div>`;
+  h += `<div class="card"><h2>💬 예문</h2>${s.ex.map(e => `<button class="ex" data-say="${esc(rubyPlain(e[0]))}"><div class="j jp">${ruby(e[0])} 🔊</div><div class="k">${esc(e[1])}</div></button>`).join('')}</div>`;
+  if (s.tip) h += `<div class="card tip">💡 ${s.tip}</div>`;
+  const ks = stepKanji(s);
+  if (ks.length) h += `<div class="card"><h2>🈶 이 걸음의 한자 <small style="font-weight:400;color:var(--sub);font-size:13px">누르면 한자 앱 카드 요약</small></h2><div class="ktiles">${ks.map(k => { const x = KIDX()[k], lv = (appSrs[k] && appSrs[k].lv) || 0; return `<button class="kt ${lv >= 3 ? 'lv3' : lv ? 'lv1' : ''}" data-k="${k}"><span class="c jp">${k}</span><small>${esc(x[1])}</small></button>`; }).join('')}</div></div>`;
+  h += '<div class="pad"></div>';
+  $('#main').innerHTML = h; $('#main').classList.toggle('nor', !st.ruby);
+  dock([['prev', '◀', true], ['quiz', '✍️ 바로 풀기 5문제'], ['next', '▶', true]]);
+  window.scrollTo(0, 0);
+}
+function exampleHTML(s, i) {
+  if (s.type === 'tbl') {
+    let g = '';
+    if (s.grid) g = `<div class="grid4" style="margin-bottom:10px"><div class="h"></div><div class="h">こ 이</div><div class="h">そ 그</div><div class="h">あ 저</div><div class="h">ど 어느</div>${s.grid.map(r => `<div class="h">${esc(r[0])}</div>${r.slice(1).map(c => `<div class="c jp" data-say="${c}">${c}${hg(c)}</div>`).join('')}`).join('')}</div>`;
+    return g + `<div class="scroll"><table><tbody>${s.rows.map(r => `<tr class="sayrow" data-say="${esc(r[1])}"><td class="f jp">${ruby(r[0])}</td><td class="jp" style="font-size:16px">${esc(r[1])}${hg(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if (s.type === 'grp') {
+    const G = { 1: '1그룹', '1k': '1그룹', 2: '2그룹', '3s': '3그룹', '3k': '3그룹' };
+    return `<div class="scroll"><table><thead><tr><th>동사</th><th>그룹</th><th>왜?</th></tr></thead><tbody>${VB.map(v => `<tr class="sayrow" data-say="${v[1]}"><td class="f jp">${formHTML([v[0], v[1]])}<div class="m">${esc(v[3])}</div>${hg(v[1])}</td><td><b>${G[v[2]]}</b></td><td class="m">${esc(why(v))}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  let words;
+  if (s.type === 'v') { const set = st.alt[i] === 'r' ? shuf(VB.slice()).slice(0, 12).map(v => v[0]) : VSHOW[(st.alt[i] || 0) ^ (i % 2)]; words = set.map(w => VB.find(v => v[0] === w)); }
+  else words = s.type === 'ai' ? IA.slice(0, 12) : s.type === 'an' ? NA.slice(0, 12) : NN;
+  const Rf = s.type === 'v' ? RofV : s.type === 'ai' ? a => RofA(a, 'i') : s.type === 'an' ? a => RofA(a, 'na') : RofN;
+  const cols = s.cols;
+  return `<div class="scroll"><table><thead><tr><th>기본형</th>${cols.map(c => `<th>${esc(C[c][0])}</th>`).join('')}</tr></thead><tbody>${words.map(b => {
+    const R = Rf(b), base = s.type === 'an' ? [b[0], b[1]] : s.type === 'nn' ? [b[0], b[1]] : R.dict || [b[0], b[1]];
+    return `<tr>${`<td class="f jp sayrow" data-say="${esc(base[1])}">${formHTML(base)}<div class="m">${esc(b[s.type === 'v' ? 3 : 2])}</div>${hg(base[1])}</td>`}${cols.map(c => { const p = C[c][1](R); return `<td class="f jp sayrow" data-say="${esc(p[1])}">${formHTML(p, base)}${hg(p[1])}</td>`; }).join('')}</tr>`;
+  }).join('')}</tbody></table></div>${s.type === 'v' ? '<p class="m" style="font-size:13px;color:var(--sub);margin:6px 0 0">표가 넓으면 옆으로 밀어 보세요. 🔀 를 누르면 다른 동사로 바뀌어요.</p>' : ''}`;
+}
+function why(v) {
+  const [w, y, g] = v;
+  if (g === '3s' || g === '3k') return 'する·くる는 3그룹';
+  if (EXC.includes(w)) return `る 앞이 ${y.slice(-2, -1)}(${'いきしちにひみりぎじびぴ'.includes(y.slice(-2, -1)) ? 'い단' : 'え단'})이지만 예외 1그룹`;
+  if (g === '2') return `る 앞이 ${y.slice(-2, -1)} → ${'えけせてねへめれげぜでべぺ'.includes(y.slice(-2, -1)) ? 'え단' : 'い단'}`;
+  if (y.endsWith('る')) return `る 앞이 ${y.slice(-2, -1)} → い·え단이 아님`;
+  return `끝이 ${y.slice(-1)} (る가 아님)`;
+}
+function stepKanji(s) {
+  const set = new Set(), take = t => { for (const c of rubyPlain(t)) if (/\p{Script=Han}/u.test(c) && KIDX()[c]) set.add(c); };
+  (s.rows || []).forEach(r => take(r[0])); (s.ex || []).forEach(e => take(e[0]));
+  if (s.type === 'v') VSHOW[0].concat(VSHOW[1]).forEach(take); if (s.type === 'ai') IA.forEach(a => take(a[0])); if (s.type === 'an') NA.forEach(a => take(a[0])); if (s.type === 'nn') NN.forEach(a => take(a[0]));
+  return [...set];
+}
+/* ── 바로 풀기 ── */
+let Qs = [], qi = 0, qres = [];
+function makeQ(s) {
+  if (s.type === 'tbl') {
+    const r = pick(s.rows), readQ = s.q !== 'mean' && /[\p{Script=Han}0-9]/u.test(rubyPlain(r[0]));
+    if (readQ) {
+      const bad = (r[3] || []).slice(); const others = shuf(s.rows.filter(x => x !== r).map(x => x[1]));
+      const opts = shuf([r[1], ...shuf(bad).slice(0, 3), ...others].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4));
+      if (!opts.includes(r[1])) opts[0] = r[1];
+      return { q: `<span class="big jp">${esc(rubyPlain(r[0]))}</span> 읽는 법은?`, opts: shuf([...new Set(opts)]), ans: r[1], say: r[1], exp: `<span class="jp">${ruby(r[0])}</span> = <b class="jp">${esc(r[1])}</b> · ${esc(r[2])}` };
+    }
+    const meaning = r[2].split(' — ')[0];
+    const opts = shuf([r[0], ...shuf(s.rows.filter(x => x !== r && x[2].split(' — ')[0] !== meaning)).slice(0, 3).map(x => x[0])]);
+    return { q: `「${esc(meaning)}」는 일본어로?`, opts: opts.map(rubyPlain), ans: rubyPlain(r[0]), say: r[1], exp: `<span class="jp">${ruby(r[0])}</span> — ${esc(r[2])}` };
+  }
+  if (s.type === 'grp') {
+    const v = pick(VB), G = { 1: '1그룹', '1k': '1그룹', 2: '2그룹', '3s': '3그룹', '3k': '3그룹' };
+    return { q: `<span class="big jp">${formHTML([v[0], v[1]])}</span> (${esc(v[3])}) 는 몇 그룹?`, opts: ['1그룹', '2그룹', '3그룹'], ans: G[v[2]], say: v[1], exp: `<span class="jp">${formHTML([v[0], v[1]])}</span> → <b>${G[v[2]]}</b> · ${esc(why(v))}` };
+  }
+  const bank = s.type === 'v' ? VB : s.type === 'ai' ? IA : s.type === 'an' ? NA : NN;
+  const b = pick(bank), c = pick(s.cols), lab = C[c][0];
+  const R = s.type === 'v' ? RofV(b) : s.type === 'ai' ? RofA(b, 'i') : s.type === 'an' ? RofA(b, 'na') : RofN(b);
+  const right = C[c][1](R), base = s.type === 'v' || s.type === 'ai' ? R.dict : [b[0], b[1]];
+  const wrong = new Set();
+  const tryR = R2 => { try { const p = C[c][1](R2); if (p && p[1] !== right[1]) wrong.add(p[1]); } catch (e) {} };
+  if (s.type === 'v') {
+    const g = b[2];
+    if (g === '1' || g === '1k') { tryR(conjVerb(b[0], b[1], '2')); ['って', 'んで', 'いて', 'いで', 'して'].forEach(t => tryR(conjVerb(b[0], b[1], '1', t))); }
+    if (g === '1k') tryR(conjVerb(b[0], b[1], '1'));
+    if (g === '1' && b[0] === '行く') tryR(conjVerb(b[0], b[1], '1'));
+    if (g === '2') { tryR(conjVerb(b[0], b[1], '1')); }
+    if (g === '3s' || g === '3k') { tryR(conjVerb(b[0], b[1], '1')); tryR(conjVerb(b[0], b[1], '2')); tryR(conjVerb(b[0], b[1], g === '3s' ? '3k' : '3s')); }
+    if (g === '2') { tryR(conjVerb(b[0] + 'る', b[1] + 'る', '2')); ['って', 'んで'].forEach(t => tryR(conjVerb(b[0], b[1], '1', t))); }   // る를 남기는 실수 · 1그룹 て형 실수
+    // 단 바꾸기 실수: ます형 자리에 あ·え단, ない형 자리에 い·え단, 가능·ば형 자리에 い·あ단, 의지형 자리에 あ·う단
+    if (g !== '3s' && g !== '3k') [{ i: 'a', a: 'i', e: 'i', o: 'a' }, { i: 'e', a: 'e', e: 'a', o: 'u' }, { i: 'u', a: 'u', e: 'u', o: 'e' }].forEach(rx => { ROWX = rx; try { tryR(conjVerb(b[0], b[1], g === '2' ? '1' : g)); } finally { ROWX = null; } });
+  } else if (s.type === 'ai') { tryR(conjAdj(b[0], b[1], 'na')); tryR(conjAdj(b[0], b[1], 'i', true)); }
+  else if (s.type === 'an') { tryR(conjAdj(b[0], b[1], 'i')); }
+  (BAD[c] || []).forEach(f => { const p = f(base); if (p[1] !== right[1]) wrong.add(p[1]); });
+  s.cols.filter(x => x !== c).forEach(x => { const p = C[x][1](R); if (p && p[1] !== right[1]) wrong.add(p[1]); });
+  const opts = shuf([right[1], ...shuf([...wrong]).slice(0, 3)]);
+  return { q: `<span class="big jp">${formHTML(base)}</span> (${esc(b[s.type === 'v' ? 3 : 2])})<br>→ <b>${esc(lab)}</b>`, opts, ans: right[1], say: right[1], exp: `<span class="jp">${formHTML(right, base)}</span> <span class="jp">(${esc(right[1])})</span>` };
+}
+function quizView() {
+  const s = S[cur]; Qs = []; const seen = new Set();
+  for (let t = 0; Qs.length < 5 && t < 40; t++) { const q = makeQ(s); if (seen.has(q.q + q.ans)) continue; seen.add(q.q + q.ans); Qs.push(q); }
+  qi = 0; qres = []; showQ();
+}
+function showQ() {
+  const s = S[cur], q = Qs[qi];
+  head(`${stepNo(cur)}. ${s.t}`, '✍️ 바로 풀기', `${qi + 1} / ${Qs.length}`);
+  $('#main').innerHTML = `<div class="qbar">${Qs.map((_, j) => `<i class="${qres[j] === true ? 'ok' : qres[j] === false ? 'ng' : j === qi ? 'cur' : ''}"></i>`).join('')}</div>
+    <div class="card"><div class="q">${q.q}</div><div class="choices">${q.opts.map(o => `<button class="cb jp" data-o="${esc(o)}">${esc(o)}${st.hg && /[ぁ-ゖァ-ヺ]/.test(o) && !/[가-힣]/.test(o) ? `<span class="hg">${esc(KH(o))}</span>` : ''}</button>`).join('')}</div><div id="qexp"></div></div><div class="pad"></div>`;
+  $('#main').classList.toggle('nor', !st.ruby);
+  dock([['toStep', '📐 공식 다시 보기', true]]);
+  window.scrollTo(0, 0);
+}
+function answer(o) {
+  const q = Qs[qi]; if (qres[qi] !== undefined) return;
+  const ok = o === q.ans; qres[qi] = ok;
+  document.querySelectorAll('.cb').forEach(b => { b.disabled = true; if (b.dataset.o === q.ans) b.classList.add('ok'); else if (b.dataset.o === o) b.classList.add('ng'); });
+  $('#qexp').innerHTML = `<div class="exp ${ok ? '' : 'ng'}"><b>${ok ? '⭕ 맞았어요!' : '❌ 정답은'}</b><div class="jp" style="margin-top:4px">${q.exp}</div><div style="margin-top:8px"><button class="chip" data-say="${esc(q.say)}">🔊 다시 듣기</button></div></div>`;
+  say(q.say);
+  document.querySelectorAll('.qbar i')[qi].className = ok ? 'ok' : 'ng';
+  dock([['toStep', '📐 공식', true], ['qNext', qi < Qs.length - 1 ? '다음 문제 ▶' : '결과 보기 ▶']]);
+}
+function resultView() {
+  const s = S[cur], n = qres.filter(Boolean).length, pass = n >= 4;
+  if (pass) { st.done[cur] = true; save(); }
+  head(`${stepNo(cur)}. ${s.t}`, '결과', '');
+  $('#main').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:54px">${pass ? '🎉' : '💪'}</div><h2 style="font-size:22px">${Qs.length}문제 중 ${n}문제 맞았어요</h2><p class="lead">${pass ? '이 걸음 완료 ✓ — 다음 걸음으로 가요!' : '4문제 이상 맞히면 완료돼요. 공식을 한 번 더 보고 다시 풀어 보세요.'}</p></div>`;
+  dock([['quiz', '🔁 한 판 더', true], !pass ? ['toStep', '📐 공식 다시 보기'] : cur < S.length - 1 ? ['next', '다음 걸음 ▶'] : ['toList2', '걸음 목록']]);
+}
+/* 한자 요약 창 */
+function kanjiPop(k) {
+  const x = KIDX()[k]; if (!x) return;
+  const lv = (appSrs[k] && appSrs[k].lv) || 0, GL = g => g <= 6 ? `초${g}` : ({ 7: '중1', 8: '중2', 9: '중3', 10: '고등', 11: '상용 밖' })[g] || '';
+  $('#popIn').innerHTML = `<div class="kk jp">${k}</div><b style="font-size:20px">${esc(x[1])}</b><div style="color:var(--sub);font-size:14px">${esc(x[2])} · ${GL(x[0])} · 내 진도: <b>${LV_NAME[Math.min(lv, 5)]}</b></div>
+    <div class="jp" style="font-size:17px;margin-top:4px">${esc(x[3])}</div>
+    <div class="row">${x[4].map(e => `<button class="ex" data-say="${esc(e[1])}" style="padding:8px 0"><span class="w jp">${esc(e[0])}</span> <span class="jp" style="color:var(--sub)">${esc(e[1])}</span> — ${esc(e[2])} 🔊</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><a class="gob" style="display:grid;place-items:center;text-decoration:none" href="index.html?k=${encodeURIComponent(k)}">📖 한자 카드 열기</a><button class="gob alt" id="popClose">닫기</button></div>`;
+  $('#pop').hidden = false;
+}
+/* 걸음 이동은 주소(#s3 · #q3)로 — 휴대폰 뒤로 가기가 이전 화면으로 */
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+function route() {
+  const m = location.hash.match(/^#([sq])(\d+)$/);
+  if (!m || !S[+m[2]]) return listView();
+  cur = +m[2];
+  if (m[1] === 's') stepView(cur); else quizView();
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const k = e.target.closest('.kl,.kt'); if (k && k.dataset.k) { e.stopPropagation(); kanjiPop(k.dataset.k); return; }
+  if (e.target.id === 'pop' || e.target.id === 'popClose') { $('#pop').hidden = true; return; }
+  const sy = e.target.closest('[data-say]'); if (sy && !e.target.closest('.cb')) { say(sy.dataset.say); if (!e.target.closest('button,tr,td,.c')) return; if (sy.tagName !== 'BUTTON' || sy.classList.contains('ex') || sy.classList.contains('chip')) return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.step !== undefined) return go('#s' + b.dataset.step);
+  if (b.dataset.o !== undefined) return answer(b.dataset.o);
+  if (b.id === 'toList' || b.id === 'toList2') return go('#');
+  if (b.id === 'quiz') return location.hash === '#q' + cur ? quizView() : go('#q' + cur);
+  if (b.id === 'toStep') return go('#s' + cur);
+  if (b.id === 'prev') return go('#s' + Math.max(0, cur - 1));
+  if (b.id === 'next') return go('#s' + Math.min(S.length - 1, cur + 1));
+  if (b.id === 'qNext') { if (qi < Qs.length - 1) { qi++; return showQ(); } return resultView(); }
+  if (b.id === 'optRuby') { st.ruby = !st.ruby; save(); return stepView(cur); }
+  if (b.id === 'optHg') { st.hg = !st.hg; save(); return stepView(cur); }
+  if (b.id === 'optAlt') { const a = st.alt[cur]; st.alt[cur] = a === undefined || a === 0 ? 1 : a === 1 ? 'r' : 0; save(); return stepView(cur); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('kl')) kanjiPop(e.target.dataset.k); if (e.key === 'Escape') $('#pop').hidden = true; });
+const load = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+(async () => {
+  await load('data/index.js?t=' + Date.now());
+  await Promise.all([load(`data/clips.js?v=${window.CLIPS_VER || Date.now()}`), load(`data/kidx.js?v=${window.KIDX_VER || Date.now()}`)]);
+  route();
+})();
+}
+</script>
+</body>
+</html>
