@@ -39,7 +39,9 @@ h3{font-size:15px;color:var(--soft);font-weight:600;margin:30px 0 2px}
 /* 대본 화면 */
 .back{color:var(--pen);font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:4px;margin-left:-6px}
 .back svg{width:22px;height:22px}
-.seg{display:flex;background:var(--wash);border-radius:12px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:2;box-shadow:0 -8px 0 var(--paper),0 -60px 0 var(--paper)}
+.seg{display:flex;background:var(--wash);border-radius:12px;padding:4px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:2;box-shadow:0 -8px 0 var(--paper)}
+/* 글이 아이폰 상태 막대 뒤로 비치지 않게 가린다 */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:var(--paper);z-index:1}
 .seg button{flex:1;text-align:center;min-height:42px;border-radius:9px;font-size:15px;font-weight:600;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 .hint{font-size:14px;color:var(--soft);margin:10px 2px 0}
