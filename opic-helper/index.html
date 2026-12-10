@@ -20,7 +20,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 button:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:6px}
-main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 190px)}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 250px)}
 [hidden]{display:none!important}
 h1{font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:8px 0 20px;font-weight:800}
 h2{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:6px 0 14px;font-weight:800}
@@ -44,7 +44,11 @@ h3{font-size:15px;color:var(--soft);font-weight:600;margin:30px 0 2px}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 .hint{font-size:14px;color:var(--soft);margin:10px 2px 0}
 .item{padding-top:30px;scroll-margin-top:70px}
-.q{display:block;width:100%;border-left:4px solid var(--pen);padding:2px 0 2px 14px;margin-bottom:16px}
+.qh{display:flex;gap:8px;align-items:flex-start;border-left:4px solid var(--pen);margin-bottom:16px}
+.q{display:block;flex:1;min-width:0;padding:2px 0 2px 14px}
+.rep{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--wash);color:var(--pen)}
+.rep svg{width:24px;height:24px}
+.rep[aria-pressed=true]{background:var(--pen);color:var(--paper)}
 .q .t{display:block;font-size:15px;font-weight:700;color:var(--pen);margin-bottom:3px}
 .q .en{font-size:17px;font-weight:600;line-height:1.45}
 .s{display:block;width:100%;padding:8px 0}
@@ -69,8 +73,14 @@ h3{font-size:15px;color:var(--soft);font-weight:600;margin:30px 0 2px}
 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .ctl button{min-width:52px;height:56px;display:grid;place-items:center;font-size:14px;font-weight:700;text-align:center;line-height:1.2}
 .ctl svg{width:30px;height:30px}
+.ctl .ln{color:var(--soft)}
+.ctl .ln svg{width:26px;height:26px}
+.opt{display:flex;gap:8px;margin-top:8px}
+.opt select{flex:1;min-width:0;min-height:44px;border:0;border-radius:10px;background:var(--wash);color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;padding:0 4px}
+.opt select:focus-visible{outline:3px solid var(--pen)}
+.opt select.set{background:var(--pen);color:var(--paper)}
 .ctl .play{width:60px;height:60px;background:var(--pen);color:var(--paper);border-radius:50%}
-.toast{position:fixed;left:16px;right:16px;bottom:190px;background:var(--ink);color:var(--paper);padding:14px 16px;border-radius:12px;z-index:9;max-width:608px;margin:0 auto}
+.toast{position:fixed;left:16px;right:16px;bottom:250px;background:var(--ink);color:var(--paper);padding:14px 16px;border-radius:12px;z-index:9;max-width:608px;margin:0 auto}
 @media(prefers-reduced-motion:no-preference){.item{scroll-behavior:smooth}}
 </style>
 </head>
@@ -81,128 +91,150 @@ h3{font-size:15px;color:var(--soft);font-weight:600;margin:30px 0 2px}
   <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
   <div class="now"><b id="nowT"></b><span id="nowP"></span></div>
   <div class="ctl">
-    <button id="bRate" aria-label="말 빠르기">보통</button>
-    <button id="bPrev" aria-label="이전 질문"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button id="bPrev" aria-label="이전 질문"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.500v14H6zM20 5v14L9.500 12z"/></svg></button>
+    <button id="bPrevL" class="ln" aria-label="이전 문장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="bPlay" class="play" aria-label="재생"></button>
+    <button id="bNextL" class="ln" aria-label="다음 문장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <button id="bNext" aria-label="다음 질문"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.500 5H18v14h-2.500zM4 5l10.500 7L4 19z"/></svg></button>
-    <button id="bLoop" aria-label="반복 방식"></button>
+  </div>
+  <div class="opt">
+    <select id="oMode" aria-label="무엇을 들을지"><option value="b">질문+답변</option><option value="q">질문만</option><option value="a">답변만</option></select>
+    <select id="oRep" aria-label="반복 방식"><option value="all">전체 반복</option><option value="item">한 질문 반복</option><option value="sent">한 문장 반복</option></select>
+    <select id="oRate" aria-label="말 빠르기"></select>
   </div>
 </div></div>
 <div class="toast" id="toast" role="alert" hidden></div>
 <!-- 화면이 꺼져도 이어지도록 일반 audio 요소만 쓴다(Web Audio로 연결하지 않음) -->
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
-'use strict';
+
 const D = window.OPIC, $ = id => document.getElementById(id), A = $('au');
-const KEY = 'opic-helper', RATES = [[.8, '느리게'], [.9, '조금<br>느리게'], [1, '보통'], [1.15, '빠르게']];
-const LOOP_TAIL = 1.8, RESTART = 4;          // 한 문제 반복 때 답변 뒤 쉬는 시간(초), '이전' 버튼이 처음으로 돌아가는 기준(초)
+const KEY = 'opic-helper', RATES = [[.8, '느리게'], [.9, '조금 느리게'], [1, '보통 속도'], [1.15, '빠르게']];
+const ITEM_TAIL = 1.8, SENT_TAIL = .1, RESTART = 4;   // 한 질문·한 문장 반복 때 끝에서 쉬는 시간(초), '이전 질문'이 처음으로 돌아가는 기준(초)
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15L20 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-const VIEWS = [['both', '영어+한글'], ['en', '영어만'], ['ko', '말하기']];
+const LOOP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg>';
+const VIEWS = [['both', '영어+한글'], ['en', '영어만'], ['ko', '말하기']], MODES = { b: '질문+답변', q: '질문만', a: '답변만' }, REPS = ['all', 'item', 'sent'];
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-// 모든 문항을 한 줄로 펴서 '전체 파일' 기준 시각을 붙인다
-const IT = [];
-D.topics.forEach((t, ti) => t.items.forEach((it, ii) => IT.push({ ...it, ti, ii, s: t.off + it.q[2] - .3, e: t.off + it.a[it.a.length - 1][4] })));
-let st = { src: 'all', t: 0, rate: 2, view: 'both', one: false };          // src: 'all' 또는 묶음 번호
+const IT = []; D.topics.forEach((t, ti) => t.items.forEach(it => IT.push({ ...it, ti })));
+// src: 'all' 또는 묶음 번호 / m: 듣기 종류 / rep: 반복 / t: 재생 중인 파일의 시각(초)
+let st = { src: 'all', t: 0, rate: 2, view: 'both', m: 'b', rep: 'all' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 if (st.src !== 'all' && !D.topics[st.src]) { st.src = 'all'; st.t = 0; }
-let shown = -1, cur = -1, curLine = null, pend = null, started = !!st.t, lastScroll = 0;
+if (!MODES[st.m]) st.m = 'b'; if (!REPS.includes(st.rep)) st.rep = 'all'; if (!RATES[st.rate]) st.rate = 2;
+let shown = -1, cur = -1, curLine = null, pend = null, started = !!st.t, lastScroll = 0, tgt = null;   // tgt: 반복할 대상 {k 문항, l 문장}
 
-const base = () => st.src === 'all' ? 0 : D.topics[st.src].off;           // 재생 중인 파일의 시작이 전체에서 몇 초인지
-const len = () => st.src === 'all' ? D.allDur : D.topics[st.src].dur;
-const pos = () => pend != null ? pend : A.currentTime;                     // 재생 중인 파일 기준 시각
-const at = abs => { let k = 0; for (let i = 0; i < IT.length; i++) if (IT[i].s <= abs + .05) k = i; return k; };
+/* ---------- 시각 계산: 문장 시각은 '질문+답변' 묶음 파일 기준(tb), 재생 파일 시각은 ft ---------- */
+const off = k => st.src === 'all' ? D.topics[IT[k].ti].off[st.m] : 0;
+const len = () => st.src === 'all' ? D.allDur[st.m] : D.topics[st.src].dur[st.m];
+const toFile = (k, tb) => off(k) + tb - IT[k].sh[st.m], toB = (k, ft) => ft - off(k) + IT[k].sh[st.m];
+const pos = () => pend != null ? pend : A.currentTime;
+const list = () => IT.map((x, i) => i).filter(i => st.src === 'all' || IT[i].ti === st.src);
+const segs = k => { const i = IT[k], q = { l: 'q', s: i.q[2], e: i.q[3] }, a = i.a.map((x, j) => ({ l: 'a' + j, s: x[3], e: x[4] })); return st.m === 'q' ? [q] : st.m === 'a' ? a : [q, ...a]; };
+const seg = (k, l) => segs(k).find(x => x.l === l) || segs(k)[0];
+function itemAt(ft) { const L = list(); let k = L[0]; for (const i of L) if (off(i) + IT[i].fs[st.m] - .3 <= ft + .05) k = i; return k; }
+function lineAt(k, ft) { const tb = toB(k, ft); let r = segs(k)[0]; for (const x of segs(k)) if (tb >= x.s - .28) r = x; return r; }
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function toast(m) { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $('toast').hidden = true, 4500); }
 function save() { st.t = pos(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
 
 /* ---------- 소리 ---------- */
 function setSrc(src, t) {
-  const url = 'audio/' + (src === 'all' ? D.all : D.topics[src].file);
-  st.src = src; st.t = t;
+  const url = 'audio/' + (src === 'all' ? D.all : D.topics[src].file)[st.m];
+  t = Math.max(0, t); st.src = src; st.t = t;
   if (A.getAttribute('src') !== url) { pend = t; A.src = url; A.load(); } else if (A.readyState >= 1) { A.currentTime = t; pend = null; } else pend = t;
-  applyRate(); A.loop = !st.one;
+  applyRate(); A.loop = st.rep === 'all';
 }
 A.addEventListener('loadedmetadata', () => { if (pend != null) { A.currentTime = Math.min(pend, A.duration || pend); pend = null; } applyRate(); tick(); });
 function applyRate() { A.defaultPlaybackRate = A.playbackRate = RATES[st.rate][0]; A.preservesPitch = A.webkitPreservesPitch = true; }
 function play() { started = true; if (!A.getAttribute('src')) setSrc(st.src, st.t); const p = A.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') toast('소리를 재생하지 못했습니다. 재생 버튼을 다시 눌러 주세요.'); }); }
-function toggle() { A.paused ? play() : A.pause(); }
-function go(abs, start) {                                                  // 전체 기준 시각으로 이동
-  const i = IT[at(abs)]; if (st.src !== 'all' && i.ti !== st.src) setSrc(i.ti, abs - D.topics[i.ti].off); else setSrc(st.src, abs - base());
+function go(k, l, start) {                                   // k번 질문의 l 문장(없으면 처음)으로 이동
+  const g = l ? seg(k, l) : segs(k)[0]; tgt = { k, l: g.l };
+  if (st.src !== 'all' && st.src !== IT[k].ti) st.src = IT[k].ti;
+  setSrc(st.src, toFile(k, g.s) - .12);
   if (start) play(); tick(true); save();
 }
-function step(d) {                                                         // 이전·다음 질문
-  const abs = base() + pos(), k = at(abs), list = IT.map((x, i) => i).filter(i => st.src === 'all' || IT[i].ti === st.src);
-  if (d < 0 && abs - IT[k].s > RESTART) return go(IT[k].s + .1);
-  const n = list[(list.indexOf(k) + d + list.length) % list.length];
-  go(IT[n].s + .1);
+function seek(ft) { const k = itemAt(ft); tgt = { k, l: lineAt(k, ft).l }; setSrc(st.src, ft); tick(true); save(); }   // 재생 막대·잠금화면에서 옮길 때
+function step(d) {                                           // 이전·다음 질문
+  const L = list(), ft = pos(), k = itemAt(ft);
+  if (d < 0 && ft - off(k) - IT[k].fs[st.m] > RESTART) return go(k);
+  go(L[(L.indexOf(k) + d + L.length) % L.length]);
 }
+function stepLine(d) {                                       // 이전·다음 문장
+  const all = list().flatMap(k => segs(k).map(x => [k, x.l])), k = itemAt(pos()), l = lineAt(k, pos()).l;
+  const n = all[(all.findIndex(x => x[0] === k && x[1] === l) + d + all.length) % all.length]; go(n[0], n[1]);
+}
+function setMode(m) {                                        // 질문+답변 / 질문만 / 답변만
+  if (m === st.m) return; const k = itemAt(pos()), l = lineAt(k, pos()).l, on = !A.paused;
+  st.m = m; go(k, l, on); ui(); if ($('script').hidden) home();
+}
+function setRep(v, t) { st.rep = v; const k = itemAt(pos()); tgt = t || { k, l: lineAt(k, pos()).l }; A.loop = v === 'all'; ui(); save(); }
 A.addEventListener('error', () => { if (A.getAttribute('src')) toast('소리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
 A.addEventListener('play', ui); A.addEventListener('pause', () => { ui(); save(); });
-A.addEventListener('timeupdate', () => {
-  if (st.one && pend == null) { const k = cur >= 0 ? cur : at(base() + A.currentTime), abs = base() + A.currentTime; if (abs > IT[k].e + LOOP_TAIL && abs < IT[k].e + 8) { A.currentTime = IT[k].s + .1 - base(); return; } }
-  tick(); if (Math.abs(A.currentTime - st.t) > 5) save();
-});
-A.addEventListener('ended', () => { if (st.one && cur >= 0) go(IT[cur].s + .1, true); });
+function loopCheck() {                                       // 한 질문·한 문장 반복: 같은 파일 안에서 되감는다(화면이 꺼져도 동작)
+  if (st.rep === 'all' || !tgt || pend != null || A.seeking) return;
+  const S = segs(tgt.k), x = seg(tgt.k, tgt.l), one = st.rep === 'sent';
+  if (toB(tgt.k, A.currentTime) > (one ? x.e + SENT_TAIL : S[S.length - 1].e + ITEM_TAIL)) A.currentTime = Math.max(0, toFile(tgt.k, one ? x.s : S[0].s) - .12);
+}
+A.addEventListener('timeupdate', () => { loopCheck(); tick(); if (Math.abs(A.currentTime - st.t) > 5) save(); });
+A.addEventListener('ended', () => { if (st.rep !== 'all' && tgt) go(tgt.k, st.rep === 'sent' ? tgt.l : '', true); });
 document.addEventListener('visibilitychange', () => { save(); if (!document.hidden) tick(true); });
 window.addEventListener('pagehide', save);
 // 잠금화면·에어팟 조작
 if ('mediaSession' in navigator) {
-  const H = { play, pause: () => A.pause(), previoustrack: () => step(-1), nexttrack: () => step(1), seekto: e => { A.currentTime = e.seekTime; tick(true); } };
+  const H = { play, pause: () => A.pause(), previoustrack: () => step(-1), nexttrack: () => step(1), seekto: e => seek(e.seekTime) };
   for (const k in H) try { navigator.mediaSession.setActionHandler(k, H[k]); } catch (e) { }
 }
 function lockInfo() {
-  if (!('mediaSession' in navigator) || cur < 0) return;
-  const i = IT[cur];
-  try { navigator.mediaSession.metadata = new MediaMetadata({ title: i.title, artist: D.topics[i.ti].name, album: 'OPIC 도움이', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) { }
+  if (!('mediaSession' in navigator) || cur < 0) return; const i = IT[cur];
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: i.title, artist: D.topics[i.ti].name + (st.m === 'b' ? '' : ', ' + MODES[st.m]), album: 'OPIC 도움이', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) { }
 }
 
 /* ---------- 화면 ---------- */
 function tick(force) {
-  const abs = base() + pos(), k = at(abs);
+  const k = itemAt(pos());
   if (k !== cur) { const was = cur; cur = k; lockInfo(); if (!$('script').hidden && shown >= 0 && IT[k].ti !== shown && was >= 0 && IT[was].ti === shown) { window.scrollTo(0, 0); openTopic(IT[k].ti, true); } ui(); }
   if (document.hidden) return;
   if (!bar.drag) $('bar').value = Math.round(pos() / len() * 1000);
   $('nowP').textContent = mmss(pos()) + ' / ' + mmss(len());
-  mark(abs, force);
+  mark(force);
 }
-function mark(abs, force) {
-  if ($('script').hidden || IT[cur].ti !== shown) { if (curLine) { curLine.classList.remove('on'); curLine = null; } return; }
-  const i = IT[cur], o = D.topics[i.ti].off; let el = null, p = 0;
-  if (abs - o < i.q[3] + 1) { el = document.querySelector(`[data-k="${cur}q"]`); p = (abs - o - i.q[2]) / (i.q[3] - i.q[2]); }
-  else for (let j = 0; j < i.a.length; j++) if (abs - o >= i.a[j][3] - .15) { el = document.querySelector(`[data-k="${cur}a${j}"]`); p = (abs - o - i.a[j][3]) / (i.a[j][4] - i.a[j][3]); }
-  if (!started) el = null;
+function mark(force) {
+  let el = null, p = 0;
+  if (started && !$('script').hidden && IT[cur].ti === shown) { const g = lineAt(cur, pos()); el = document.querySelector(`[data-k="${cur}${g.l}"]`); p = (toB(cur, pos()) - g.s) / (g.e - g.s); }
   if (el !== curLine) {
     if (curLine) curLine.classList.remove('on'); curLine = el;
-    if (el) { el.classList.add('on'); if (force || (!A.paused && Date.now() - lastScroll > 4000)) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 200) window.scrollBy({ top: r.top - innerHeight * .3, behavior: 'smooth' }); } }
+    if (el) { el.classList.add('on'); if (force || (!A.paused && Date.now() - lastScroll > 4000)) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 260) window.scrollBy({ top: r.top - innerHeight * .3, behavior: 'smooth' }); } }
   }
   if (el) el.style.setProperty('--p', Math.max(0, Math.min(1, p)) * 100 + '%');
 }
 ['touchmove', 'wheel'].forEach(e => addEventListener(e, () => lastScroll = Date.now(), { passive: true }));  // 직접 넘겨 볼 때는 4초간 자동 이동을 쉰다
-(function raf() { if (!document.hidden && !A.paused && cur >= 0) mark(base() + pos()); requestAnimationFrame(raf); })();
+(function raf() { if (!document.hidden && !A.paused && cur >= 0) { loopCheck(); mark(); } requestAnimationFrame(raf); })();
 function ui() {
   $('dock').hidden = !started && $('script').hidden;
   $('bPlay').innerHTML = A.paused ? PLAY : PAUSE; $('bPlay').setAttribute('aria-label', A.paused ? '재생' : '멈춤');
-  $('bRate').innerHTML = RATES[st.rate][1];
-  $('bLoop').innerHTML = st.one ? '한 문제<br>반복' : st.src === 'all' ? '전체<br>반복' : '주제<br>반복';
+  $('oMode').value = st.m; $('oRep').value = st.rep; $('oRate').value = st.rate;
+  $('oMode').classList.toggle('set', st.m !== 'b'); $('oRep').classList.toggle('set', st.rep !== 'all'); $('oRate').classList.toggle('set', st.rate !== 2);
+  $('oRep').options[0].text = st.src === 'all' ? '전체 반복' : '주제 반복';
   if (cur >= 0) $('nowT').textContent = D.topics[IT[cur].ti].name + ' – ' + IT[cur].title;
+  document.querySelectorAll('.rep').forEach(b => b.setAttribute('aria-pressed', st.rep === 'item' && !!tgt && tgt.k === +b.dataset.r));
   if (!$('home').hidden) home();
 }
 function home() {
-  const c = started && cur >= 0 ? IT[cur] : null; let g = '';
+  const c = started && cur >= 0 ? IT[cur] : null, m = st.m === 'b' ? '' : ', ' + MODES[st.m]; let g = '';
   $('home').innerHTML = `<h1>OPIC 도움이</h1>` + (c ? `<button class="big" data-act="resume">${PLAY}<span><b>이어서 듣기</b><small>${esc(D.topics[c.ti].name)}, ${esc(c.title)}</small></span></button>` : '') +
-    `<button class="big" data-act="all">${PLAY}<span><b>처음부터 전체 듣기</b><small>질문 ${IT.length}개, ${Math.round(D.allDur / 60)}분</small></span></button>` +
-    D.topics.map((t, i) => (t.group !== g ? `<h3>${g = t.group}</h3>` : '') + `<button class="row${c && c.ti === i ? ' now' : ''}" data-t="${i}"><b>${esc(t.name)}</b><span>질문 ${t.items.length}개, ${Math.max(1, Math.round(t.dur / 60))}분</span></button>`).join('');
+    `<button class="big" data-act="all">${PLAY}<span><b>처음부터 전체 듣기</b><small>질문 ${IT.length}개, ${Math.round(D.allDur[st.m] / 60)}분${m}</small></span></button>` +
+    D.topics.map((t, i) => (t.group !== g ? `<h3>${g = t.group}</h3>` : '') + `<button class="row${c && c.ti === i ? ' now' : ''}" data-t="${i}"><b>${esc(t.name)}</b><span>질문 ${t.items.length}개, ${Math.max(1, Math.round(t.dur[st.m] / 60))}분</span></button>`).join('');
 }
 function openTopic(ti, keep, play0) {
   shown = ti; curLine = null; const t = D.topics[ti];
   $('script').className = 'v-' + st.view;
   $('script').innerHTML = `<button class="back" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>목록</button><h2>${esc(t.name)}</h2>
   <div class="seg">${VIEWS.map(v => `<button data-v="${v[0]}" aria-pressed="${st.view === v[0]}">${v[1]}</button>`).join('')}</div><p class="hint" id="hint"></p>` +
-    IT.map((it, k) => it.ti !== ti ? '' : `<section class="item" id="i${k}"><button class="q" data-k="${k}q"><span class="t">${esc(it.title)}</span><span class="en">${esc(it.q[0])}</span><span class="ko">${esc(it.q[1])}</span></button>` +
+    IT.map((it, k) => it.ti !== ti ? '' : `<section class="item" id="i${k}"><div class="qh"><button class="q" data-k="${k}q"><span class="t">${esc(it.title)}</span><span class="en">${esc(it.q[0])}</span><span class="ko">${esc(it.q[1])}</span></button><button class="rep" data-r="${k}" aria-label="이 질문만 반복" aria-pressed="false">${LOOP}</button></div>` +
       it.a.map((a, j) => `<button class="s" data-k="${k}a${j}"><span class="en">${esc(a[0])}</span><span class="ko${a[2] ? ' add' : ''}">${esc(a[1])}</span></button>`).join('') + '</section>').join('');
   hint(); $('home').hidden = true; $('script').hidden = false;
-  if (!keep) { window.scrollTo(0, 0); if (!(started && !A.paused && cur >= 0 && IT[cur].ti === ti)) { cur = -1; setSrc(ti, t.items[0].q[2] - .3); if (play0) play(); } }   // 목록에서 누르면 바로 재생
+  if (!keep) { window.scrollTo(0, 0); if (!(started && !A.paused && cur >= 0 && IT[cur].ti === ti)) { cur = -1; st.src = ti; const k = IT.findIndex(x => x.ti === ti); if (st.rep !== 'all') st.rep = 'all'; go(k, '', play0); } }   // 목록에서 누르면 바로 재생
   if (location.hash !== '#' + ti) history[keep ? 'replaceState' : 'pushState'](null, '', '#' + ti);
   tick(keep); ui();
 }
@@ -212,26 +244,31 @@ addEventListener('popstate', () => { const n = location.hash.slice(1); n !== '' 
 document.body.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.act === 'home') { history.replaceState(null, '', '#'); showHome(); }
-  else if (d.act === 'all') { setSrc('all', 0); play(); cur = -1; openTopic(0, true); window.scrollTo(0, 0); }
-  else if (d.act === 'resume') { play(); openTopic(IT[cur].ti, true); }
+  else if (d.act === 'all') { st.src = 'all'; st.rep = 'all'; cur = -1; go(0, '', true); openTopic(0, true); window.scrollTo(0, 0); }
+  else if (d.act === 'resume') { if (!tgt) tgt = { k: cur, l: lineAt(cur, pos()).l }; play(); openTopic(IT[cur].ti, true); }
   else if (d.t != null) openTopic(+d.t, false, true);
   else if (d.v) { st.view = d.v; $('script').className = 'v-' + d.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); hint(); if (d.v === 'ko') A.pause(); save(); }      // 말하기로 바꾸면 소리를 멈춘다
+  else if (d.r != null) {                                    // 질문 옆 반복 버튼
+    const k = +d.r; if (st.rep === 'item' && tgt && tgt.k === k) return setRep('all');
+    lastScroll = Date.now(); started = true; st.rep = 'item'; go(k, '', true); ui();
+  }
   else if (d.k) {
-    const m = d.k.match(/^(\d+)(q|a(\d+))$/), i = IT[m[1]], o = D.topics[i.ti].off, s = m[2] === 'q' ? i.q[2] : i.a[m[3]][3];
+    const m = d.k.match(/^(\d+)(q|a\d+)$/), k = +m[1], l = m[2];
     if (st.view === 'ko' && b.classList.contains('s')) { b.classList.toggle('open'); if (!b.classList.contains('open')) return; }
-    if (st.src !== 'all' && st.src !== i.ti) setSrc(i.ti, 0);
-    started = true; lastScroll = Date.now(); go(o + s - .08, true);
+    if (seg(k, l).l !== l) toast(`지금은 '${MODES[st.m]}' 듣기입니다. 아래에서 바꿀 수 있습니다.`);
+    started = true; lastScroll = Date.now(); go(k, l, true);
   }
 });
-$('bPlay').onclick = toggle; $('bPrev').onclick = () => step(-1); $('bNext').onclick = () => step(1);
-$('bRate').onclick = () => { st.rate = (st.rate + 1) % RATES.length; applyRate(); ui(); save(); };
-$('bLoop').onclick = () => { st.one = !st.one; A.loop = !st.one; ui(); save(); };
+$('bPlay').onclick = () => A.paused ? play() : A.pause(); $('bPrev').onclick = () => step(-1); $('bNext').onclick = () => step(1);
+$('bPrevL').onclick = () => stepLine(-1); $('bNextL').onclick = () => stepLine(1);
+$('oRate').innerHTML = RATES.map((r, i) => `<option value="${i}">${r[1]}</option>`).join('');
+$('oMode').onchange = e => setMode(e.target.value); $('oRep').onchange = e => setRep(e.target.value);
+$('oRate').onchange = e => { st.rate = +e.target.value; applyRate(); ui(); save(); };
 const bar = $('bar');
 bar.oninput = () => { bar.drag = true; $('nowP').textContent = mmss(bar.value / 1000 * len()) + ' / ' + mmss(len()); };
-bar.onchange = () => { bar.drag = false; go(base() + Math.min(bar.value / 1000 * len(), len() - 1)); };
+bar.onchange = () => { bar.drag = false; seek(Math.min(bar.value / 1000 * len(), len() - 1)); };
 /* ---------- 시작 ---------- */
-if (!RATES[st.rate]) st.rate = 2;
-cur = at(base() + st.t); if (started) setSrc(st.src, st.t);
+cur = itemAt(st.t); tgt = { k: cur, l: lineAt(cur, st.t).l }; if (started) setSrc(st.src, st.t);
 const h = location.hash.slice(1); h !== '' && D.topics[h] ? openTopic(+h, started) : showHome();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 </script>
