@@ -36,6 +36,20 @@ h3{font-size:15px;color:var(--soft);font-weight:600;margin:30px 0 2px}
 .row b{font-size:19px;font-weight:700}
 .row span{color:var(--soft);font-size:15px;white-space:nowrap}
 .row.now b{background:linear-gradient(transparent 55%,var(--mark) 55%)}
+/* 시험 구성표: 번호를 누르면 재생 전에 생각할 것이 나온다 */
+.exh{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;margin-top:22px;font-size:19px;font-weight:800}
+.exh span{font-size:15px;font-weight:600;color:var(--pen)}
+.exr{display:flex;align-items:stretch;gap:6px;margin-top:6px}
+.exr>i{flex:none;width:62px;font-style:normal;font-size:14px;line-height:1.3;color:var(--soft);display:flex;align-items:center}
+.exr button{flex:1 1 0;min-width:0;min-height:54px;padding:5px 4px;border-radius:10px;background:var(--wash);text-align:center;font-size:14px;line-height:1.25}
+.exr button b{display:block;font-size:17px;line-height:1.2;color:var(--pen)}
+.exr button[aria-pressed=true]{background:var(--pen);color:var(--paper)}
+.exr button[aria-pressed=true] b{color:inherit}
+.exm{font-size:14px;color:var(--soft);margin:10px 0 4px;text-align:center}
+.ext{font-size:15px;line-height:1.5;color:var(--soft);margin:0 0 4px}
+.think{border-left:4px solid var(--pen);padding:4px 0 4px 14px;margin:10px 0 12px}
+.think b{font-size:17px}
+.think ul{margin:4px 0 0;padding-left:18px;font-size:16px;line-height:1.55}
 /* 대본 화면 */
 .back{color:var(--pen);font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:4px;margin-left:-6px}
 .back svg{width:22px;height:22px}
@@ -52,6 +66,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .rep svg{width:24px;height:24px}
 .rep[aria-pressed=true]{background:var(--pen);color:var(--paper)}
 .q .t{display:block;font-size:15px;font-weight:700;color:var(--pen);margin-bottom:3px}
+.q .ty{display:block;font-size:14px;line-height:1.45;color:var(--soft);margin-bottom:6px}
 .q .en{font-size:17px;font-weight:600;line-height:1.45}
 .s{display:block;width:100%;padding:8px 0}
 .s .en,.q .en{word-break:normal}
@@ -71,6 +86,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .dock>div{max-width:640px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 8px)}
 .bar{display:block;width:100%;height:22px;margin:0;accent-color:var(--pen)}
 .now{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}
+#nowP{white-space:nowrap}
 .now b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .ctl button{min-width:52px;height:56px;display:grid;place-items:center;font-size:14px;font-weight:700;text-align:center;line-height:1.2}
@@ -108,7 +124,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 <div class="toast" id="toast" role="alert" hidden></div>
 <!-- 화면이 꺼져도 이어지도록 일반 audio 요소만 쓴다(Web Audio로 연결하지 않음) -->
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 
 const D = window.OPIC, $ = id => document.getElementById(id), A = $('au');
@@ -117,14 +133,30 @@ const ITEM_TAIL = 1.8, SENT_TAIL = .1, RESTART = 4;   // 한 질문·한 문장 
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15L20 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 const LOOP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg>';
 const VIEWS = [['both', '영어+한글'], ['en', '영어만'], ['ko', '말하기']], MODES = { b: '질문+답변', q: '질문만', a: '답변만' }, REPS = ['all', 'item', 'sent'];
+/* 시험 구성(난이도 4-4). 근거: 참조자료의 4-4 모의고사 두 편과 강의 영상. 실제 시험은 순서가 조금 다를 수 있다 */
+const EXAM = [['시작', [[1, '자기소개']]], ['콤보 1', [[2, '묘사'], [3, '세부 묘사'], [4, '경험']]], ['콤보 2', [[5, '묘사'], [6, '세부 묘사'], [7, '경험']]], '여기서 난이도 다시 고르기: 4-4는 “비슷한 질문”',
+  ['콤보 3', [[8, '묘사'], [9, '경험·비교'], [10, '경험']]], ['롤플레이', [[11, '정보 요청'], [12, '문제 해결'], [13, '관련 경험']]], ['마지막', [[14, '묘사'], [15, '에바에게 질문']]]];
+// 유형: [시험 번호, 한 줄 요령, 재생 전에 생각할 것]
+const TY = {
+  '자기소개': ['1번', '이름, 사는 곳, 취미', ['이름, 사는 곳, 취미를 짧게', '입을 푸는 문제이니 편하게 말하기']],
+  '묘사': ['2·5·8·14번', '하나만 고르기, 모습, 좋아하는 이유', ['주제가 들리면 장소나 물건 하나만 고르기', '모습 두세 가지: 어디, 크기, 있는 것', '좋아하는 이유 한 문장', '지금 이야기이므로 현재형']],
+  '세부 묘사': ['3·6번', '언제, 누구와, 하는 일을 순서대로', ['주제는 바로 앞 문제와 같음', '언제, 누구와, 얼마나 자주', '하는 일을 First, Then, After that 순서로', '평소 이야기이므로 현재형']],
+  '비교': ['3·6·9번', '예전에는, 지금은, 내 느낌', ['예전에는 어땠나: 과거형', '지금은 어떤가: 현재형', '가장 큰 차이 하나와 내 느낌']],
+  '경험': ['4·7·9·10번', '언제, 어디서, 누구와, 무슨 일, 기분', ['주제는 바로 앞 문제와 같음', '언제, 어디서, 누구와', '무슨 일이 있었나: 가장 중요', '그때 기분. 모두 과거형']],
+  '정보 요청': ['11번', '인사, 전화한 이유, 질문 3개', ['들을 것 두 가지: 누구에게, 무엇을 묻나', '인사하고 전화한 이유 말하기', '질문 3개: 시간, 가격, 방법']],
+  '문제 해결': ['12번', '무슨 문제인지, 해결 방법 2개, 부탁', ['11번과 이어진 상황에서 문제가 생김', '무슨 문제인지 먼저 설명', '해결 방법 2개: 바꾸기, 환불, 다음에 하기']],
+  '관련 경험': ['13번', '어떤 문제, 어떻게 해결, 결과', ['연기가 아니라 내 경험', '방금 상황과 비슷한 일 하나 고르기', '무슨 문제였고 어떻게 해결했나. 과거형']],
+  '에바에게 질문': ['15번', '나도 그렇다고 한마디, 질문 3개', ['주제는 14번과 같음', '“나도 좋아해요” 한마디', '질문 3개: What, When, Who']],
+};
+TY['경험·비교'] = ['9번', '', ['주제는 바로 앞 문제와 같음', '경험을 물으면: 언제, 어디서, 무슨 일, 기분', '예전과 비교를 물으면: 예전에는, 지금은, 차이']];
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const IT = []; D.topics.forEach((t, ti) => t.items.forEach(it => IT.push({ ...it, ti })));
 // src: 'all' 또는 묶음 번호 / m: 듣기 종류 / rep: 반복 / t: 재생 중인 파일의 시각(초)
-let st = { src: 'all', t: 0, rate: 2, view: 'both', m: 'b', rep: 'all' };
+let st = { src: 'all', t: 0, rate: 2, view: 'both', m: 'b', rep: 'all', ex: true };   // ex: 시험 구성표 펼침
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 if (st.src !== 'all' && !D.topics[st.src]) { st.src = 'all'; st.t = 0; }
 if (!MODES[st.m]) st.m = 'b'; if (!REPS.includes(st.rep)) st.rep = 'all'; if (!RATES[st.rate]) st.rate = 2;
-let shown = -1, cur = -1, curLine = null, pend = null, started = !!st.t, lastScroll = 0, tgt = null;   // tgt: 반복할 대상 {k 문항, l 문장}
+let shown = -1, cur = -1, curLine = null, pend = null, started = !!st.t, lastScroll = 0, tgt = null, exN = 0;   // tgt: 반복할 대상 {k 문항, l 문장}
 
 /* ---------- 시각 계산: 문장 시각은 '질문+답변' 묶음 파일 기준(tb), 재생 파일 시각은 ft ---------- */
 const off = k => st.src === 'all' ? D.topics[IT[k].ti].off[st.m] : 0;
@@ -225,15 +257,26 @@ function ui() {
 function home() {
   const c = started && cur >= 0 ? IT[cur] : null, m = st.m === 'b' ? '' : ', ' + MODES[st.m]; let g = '';
   $('home').innerHTML = `<h1>OPIC 도움이</h1>` + (c ? `<button class="big" data-act="resume">${PLAY}<span><b>이어서 듣기</b><small>${esc(D.topics[c.ti].name)}, ${esc(c.title)}</small></span></button>` : '') +
-    `<button class="big" data-act="all">${PLAY}<span><b>처음부터 전체 듣기</b><small>질문 ${IT.length}개, ${Math.round(D.allDur[st.m] / 60)}분${m}</small></span></button>` +
+    `<button class="big" data-act="all">${PLAY}<span><b>처음부터 전체 듣기</b><small>질문 ${IT.length}개, ${Math.round(D.allDur[st.m] / 60)}분${m}</small></span></button>` + exam() +
     D.topics.map((t, i) => (t.group !== g ? `<h3>${g = t.group}</h3>` : '') + `<button class="row${c && c.ti === i ? ' now' : ''}" data-t="${i}"><b>${esc(t.name)}</b><span>질문 ${t.items.length}개, ${Math.max(1, Math.round(t.dur[st.m] / 60))}분</span></button>`).join('');
+}
+function exam() {                                            // 첫 화면의 시험 구성표
+  let h = `<button class="exh" data-act="ex" aria-expanded="${!!st.ex}">시험 구성 (4-4, 15문제)<span>${st.ex ? '접기' : '펼치기'}</span></button>`;
+  if (!st.ex) return h;
+  h += '<p class="ext">번호를 누르면, 질문을 듣기 전에 생각할 것이 나옵니다. 시험에서 질문은 두 번 들을 수 있습니다.</p>';
+  for (const r of EXAM) {
+    if (typeof r === 'string') { h += `<p class="exm">${r}</p>`; continue; }
+    h += `<div class="exr"><i>${r[0]}</i>${r[1].map(c => `<button data-ex="${c[0]}" aria-pressed="${exN === c[0]}"><b>${c[0]}</b>${c[1]}</button>`).join('')}</div>`;
+    const c = r[1].find(c => c[0] === exN); if (c) h += `<div class="think"><b>${c[0]}번 ${c[1]}</b><ul>${TY[c[1]][2].map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  }
+  return h + '<p class="ext" style="margin-top:10px">같은 줄의 문제들은 주제가 같습니다. 실제 시험에서는 순서가 조금 다를 수 있습니다.</p>';
 }
 function openTopic(ti, keep, play0) {
   shown = ti; curLine = null; const t = D.topics[ti];
   $('script').className = 'v-' + st.view;
   $('script').innerHTML = `<button class="back" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>목록</button><h2>${esc(t.name)}</h2>
   <div class="seg">${VIEWS.map(v => `<button data-v="${v[0]}" aria-pressed="${st.view === v[0]}">${v[1]}</button>`).join('')}</div><p class="hint" id="hint"></p>` +
-    IT.map((it, k) => it.ti !== ti ? '' : `<section class="item" id="i${k}"><div class="qh"><button class="q" data-k="${k}q"><span class="t">${esc(it.title)}</span><span class="en">${esc(it.q[0])}</span><span class="ko">${esc(it.q[1])}</span></button><button class="rep" data-r="${k}" aria-label="이 질문만 반복" aria-pressed="false">${LOOP}</button></div>` +
+    IT.map((it, k) => it.ti !== ti ? '' : `<section class="item" id="i${k}"><div class="qh"><button class="q" data-k="${k}q"><span class="t">${esc(it.title)}</span><span class="ty">시험 ${TY[it.ty][0]} 유형: ${it.ty}<br>먼저 생각하기: ${TY[it.ty][1]}</span><span class="en">${esc(it.q[0])}</span><span class="ko">${esc(it.q[1])}</span></button><button class="rep" data-r="${k}" aria-label="이 질문만 반복" aria-pressed="false">${LOOP}</button></div>` +
       it.a.map((a, j) => `<button class="s" data-k="${k}a${j}"><span class="en">${esc(a[0])}</span><span class="ko${a[2] ? ' add' : ''}">${esc(a[1])}</span></button>`).join('') + '</section>').join('');
   hint(); $('home').hidden = true; $('script').hidden = false;
   if (!keep) { window.scrollTo(0, 0); if (!(started && !A.paused && cur >= 0 && IT[cur].ti === ti)) { cur = -1; st.src = ti; const k = IT.findIndex(x => x.ti === ti); if (st.rep !== 'all') st.rep = 'all'; go(k, '', play0); } }   // 목록에서 누르면 바로 재생
@@ -246,6 +289,8 @@ addEventListener('popstate', () => { const n = location.hash.slice(1); n !== '' 
 document.body.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.act === 'home') { history.replaceState(null, '', '#'); showHome(); }
+  else if (d.act === 'ex') { st.ex = !st.ex; save(); home(); }
+  else if (d.ex) { exN = exN === +d.ex ? 0 : +d.ex; home(); }
   else if (d.act === 'all') { st.src = 'all'; st.rep = 'all'; cur = -1; go(0, '', true); openTopic(0, true); window.scrollTo(0, 0); }
   else if (d.act === 'resume') { if (!tgt) tgt = { k: cur, l: lineAt(cur, pos()).l }; play(); openTopic(IT[cur].ti, true); }
   else if (d.t != null) openTopic(+d.t, false, true);
